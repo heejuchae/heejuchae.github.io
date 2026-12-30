@@ -149,6 +149,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
 .ph h4{margin:0;font-size:1rem;font-weight:600}.ph h4 b{font-family:var(--mono);font-weight:500;color:var(--sim);margin-right:8px}
 .ph .d{margin:2px 0 12px;font-size:.88rem;color:var(--muted);line-height:1.55}
 .eh{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-size:.82rem;font-weight:600;color:var(--sim)}.eh i{flex:1;height:2px;background:var(--sim);position:relative}.eh i::after{content:"";position:absolute;right:0;top:-4px;border-left:9px solid var(--sim);border-top:5px solid transparent;border-bottom:5px solid transparent}
+.hero h1{font-size:clamp(1.8rem,3.5vw,2.55rem);word-break:keep-all}.key{margin:0;border-top:1px solid var(--line)}.key div{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:12px;padding:9px 0;border-bottom:1px solid var(--line);line-height:1.55}.key dt{font-weight:600;color:var(--sim)}.key dd{margin:0;word-break:keep-all}.key strong{font-weight:700}
 .st{display:grid;gap:8px;list-style:none;margin:0;padding:0}.st9{grid-template-columns:repeat(9,minmax(0,1fr))}.st5{grid-template-columns:repeat(5,minmax(0,1fr))}.st4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .st li{border-top:3px solid var(--sim);padding-top:7px;font-size:.78rem;line-height:1.45;color:var(--muted)}
 .st li strong{display:block;color:var(--ink);font-size:.88rem;font-weight:600}.st svg{display:block;width:100%;height:auto;margin:3px 0 5px}.st .v{display:block;font-size:.7rem;line-height:1.2;margin-top:4px}.st .r{color:var(--ink);font-family:var(--mono);font-size:.76rem}
@@ -180,8 +181,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
 <div class="wrap">
   <div class="hero">
     <div>
-      <h1>시뮬레이션에서 배운 정책을 실물 로봇에서 돌립니다</h1>
-      <p class="lead">누운 상자를 집지 않고 <strong>밀어서 세우는 동작</strong>을 Isaac Sim에서 강화학습으로 학습하고, 재학습 없이 실물 로봇팔에 옮겼습니다. 실물에서 실패한 원인을 측정으로 찾아 시뮬레이션을 고친 과정을 기록했습니다.</p>
+      <h1>시뮬레이션에서만 학습한 로봇팔이 실물 상자를 세웁니다</h1><dl class="key"><div><dt>과제</dt><dd>누운 상자를 집지 않고 손끝으로 <strong>밀어서 세우기</strong> (강화학습)</dd></div><div><dt>문제</dt><dd>시뮬에서는 성공한 정책이 <strong>실물에서는 상자를 세우지 못함</strong></dd></div><div><dt>해결</dt><dd>실물과 시뮬을 재서 비교해 <strong>손끝 모양, 관절 각도, 마찰</strong>을 실물에 맞추고 다시 학습</dd></div><div><dt>결과</dt><dd>실물 추가 학습 없이, 기본 위치에서 <strong>유효한 시험 15회 모두 성공</strong></dd></div></dl>
     </div>
     <figure>
       <div class="mat">
