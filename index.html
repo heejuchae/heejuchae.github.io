@@ -225,17 +225,22 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
     <div class="two">
       <figure>
         <div class="pair">
-          <img src="assets/finger-before.jpg" alt="원래 시뮬레이션 그리퍼 모델" loading="lazy" width="640" height="366">
-          <img src="assets/finger-after.jpg" alt="실측 치수로 바꾼 손가락 충돌면" loading="lazy" width="640" height="366">
+          <img src="assets/gripper-before.jpg" alt="원래 시뮬레이션 그리퍼. 손끝이 넓고 속이 파인 모양" loading="lazy" width="640" height="730">
+          <img src="assets/gripper-after.jpg" alt="수정한 시뮬레이션 그리퍼. 손끝이 실측 치수의 좁은 기둥" loading="lazy" width="640" height="730">
         </div>
-        <figcaption class="cap"><span class="tag sim">시뮬</span>왼쪽은 원래 모델, 오른쪽은 실제 손가락을 재서 바꾼 충돌면(빨강). 보이는 모양보다 충돌 모양이 결과를 바꿨습니다.</figcaption>
+        <figcaption class="cap"><span class="tag sim">시뮬</span>왼쪽이 원래 모델, 오른쪽이 수정한 모델. 같은 방향, 같은 관절각입니다. 노란 부분이 상자에 닿는 손끝이고, 오른쪽은 충돌 계산에 쓰는 모양을 표시했습니다.</figcaption>
       </figure>
       <div class="prose">
-        <h3>범위는 못하는 곳을 찾아 넓혔습니다</h3>
-        <p>상자를 놓는 위치와 각도를 넓히자 성공률이 떨어졌습니다. 검증 384판을 각도와 거리 36칸으로 나눠 약한 칸을 찾고, 그 칸을 더 자주 연습시켰습니다.</p>
+        <h3>손끝을 실제 치수로 바꿨습니다</h3>
+        <p>원래 모델의 손끝은 실제 손가락과 모양이 달랐습니다. 실제 손가락을 재서 상자와 부딪히는 면을 10 × 14 × 25 mm 기둥으로 바꿨습니다.</p>
+        <p>그리퍼가 손목에 180° 돌아간 채 달려 있던 것도 이때 찾아 바로잡았습니다. 눈에 보이는 모양보다 충돌 모양이 결과를 바꿨습니다.</p>
       </div>
     </div>
 
+    <div class="prose">
+      <h3>범위는 못하는 곳을 찾아 넓혔습니다</h3>
+      <p>상자를 놓는 위치와 각도를 넓히자 성공률이 떨어졌습니다. 검증 384판을 각도와 거리 36칸으로 나눠 약한 칸을 찾고, 그 칸을 더 자주 연습시켰습니다.</p>
+    </div>
     <div class="tbl">
       <table>
         <thead><tr><th>막힌 것</th><th>원인</th><th>고친 방법</th><th>결과 (시뮬 384판)</th></tr></thead>
