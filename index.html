@@ -372,6 +372,23 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
         </figure>
       </div>
     </div>
+
+    <div class="two">
+      <figure>
+        <video controls muted loop playsinline preload="metadata" poster="assets/poster-amr.jpg" aria-label="창고 통로에서 이동 로봇 한 대가 목표 지점까지 주행하는 시뮬레이션 영상">
+          <source src="assets/amr-layout-99.mp4" type="video/mp4">
+        </video>
+        <figcaption class="cap"><span class="tag sim">시뮬</span>굴곡진 창고 통로를 Nova Carter 한 대가 모방학습(BC) 정책으로 주행합니다.</figcaption>
+      </figure>
+      <div class="prose">
+        <h3>창고 로봇 한 대의 주행과 지도 작성</h3>
+        <p>같은 시기에 Isaac Sim 창고에서 이동 로봇 한 대의 주행과 지도 작성도 만들었습니다. 지도는 로봇의 2D LiDAR 스캔과 주행거리를 ROS 2의 slam_toolbox에 넣어 만들었습니다.</p>
+        <figure>
+          <img src="assets/amr1-slam-map-crop.png" alt="LiDAR로 만든 2D 점유 격자 지도. 검은색은 벽과 장애물, 흰색은 빈 공간, 회색은 관측하지 않은 영역" loading="lazy" width="440" height="295">
+          <figcaption class="cap"><span class="tag sim">시뮬</span>저장한 점유 격자 지도(한 칸 5 cm), 2026-10-24. 검은색이 벽과 장애물, 회색은 관측하지 않은 영역.</figcaption>
+        </figure>
+      </div>
+    </div>
   </div>
 </section>
 
