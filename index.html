@@ -1,83 +1,446 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#f4f4ef" />
-  <meta name="description" content="창고 자율주행 로봇과 강화학습을 만드는 개발자의 프로젝트 노트." />
-  <title>Warehouse — 개인 프로젝트 노트</title>
-  <style>
-    @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap');
-    :root{--paper:#f4f4ef;--ink:#20231f;--muted:#73796f;--line:#d9dbd2;--green:#c7f36b;--orange:#f27645;--blue:#a8c9ff;--white:#fff}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:'DM Sans','Noto Sans KR',sans-serif}a{color:inherit;text-decoration:none}.mono{font-family:'DM Mono',monospace;letter-spacing:.03em}.wrap{width:min(1180px,calc(100% - 64px));margin:auto}.nav{height:76px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px}.brand-mark{width:27px;height:27px;border-radius:8px;background:var(--ink);display:grid;place-items:center;color:var(--green);font-size:14px}.nav-links{display:flex;gap:30px;font-size:13px;color:#5f655d}.nav-links a:hover{color:var(--ink)}.nav-status{display:flex;gap:9px;align-items:center;font-size:11px;color:#5f655d}.dot{width:8px;height:8px;background:#8ac848;border-radius:50%;box-shadow:0 0 0 4px #8ac84820}.hero{padding:92px 0 66px;display:grid;grid-template-columns:1.03fr .97fr;gap:64px;align-items:center}.eyebrow{font-size:11px;color:var(--muted);text-transform:uppercase;display:flex;align-items:center;gap:9px}.eyebrow:before{content:'';height:1px;width:24px;background:var(--orange)}h1{font-size:clamp(52px,7vw,88px);letter-spacing:-.075em;line-height:.99;margin:25px 0 23px;font-weight:600}.hero p{font-size:16px;line-height:1.85;color:#62675f;max-width:480px;margin:0}.hero p strong{color:var(--ink);font-weight:600}.hero-actions{display:flex;gap:12px;margin-top:30px}.btn{height:44px;padding:0 18px;border:1px solid var(--ink);display:inline-flex;align-items:center;gap:12px;font-size:12px;font-weight:600;transition:.2s}.btn.primary{background:var(--ink);color:white}.btn:hover{transform:translateY(-2px)}.btn .arr{font-size:16px}.visual{height:390px;background:#e5e7dc;position:relative;overflow:hidden;border-radius:3px}.visual-top{position:absolute;top:18px;left:20px;right:20px;display:flex;justify-content:space-between;z-index:2;color:#62675f;font-size:10px}.floor{position:absolute;inset:0;background-image:linear-gradient(#78806c12 1px,transparent 1px),linear-gradient(90deg,#78806c12 1px,transparent 1px);background-size:30px 30px;transform:perspective(420px) rotateX(52deg) scale(1.5);transform-origin:center 72%;top:52px}.aisle{position:absolute;top:47px;bottom:0;width:25px;background:#c5c9bb;opacity:.75;transform:skewY(-25deg)}.a1{left:20%}.a2{left:44%}.a3{left:68%}.path{position:absolute;width:280px;height:220px;border:2px dashed #82a844;border-color:#82a844 transparent transparent #82a844;border-radius:50%;transform:rotate(25deg);top:105px;left:18%;filter:drop-shadow(0 0 5px #a4c26e66)}.robot{position:absolute;top:47%;left:47%;width:77px;height:82px;transform:translate(-50%,-50%);filter:drop-shadow(0 10px 12px #30372b30)}.robot-body{position:absolute;inset:13px 8px 5px;background:#242a27;border-radius:20px 20px 15px 15px;border:2px solid #444d44}.robot-top{position:absolute;top:0;left:26px;width:28px;height:22px;background:#343b36;border:2px solid #626b5b;border-radius:8px 8px 5px 5px}.robot-top:after{content:'';position:absolute;width:6px;height:6px;border-radius:50%;background:var(--green);top:6px;left:9px;box-shadow:0 0 8px var(--green)}.wheel{position:absolute;width:8px;height:22px;background:#151917;border-radius:5px;top:35px}.w1{left:2px}.w2{right:2px}.lidar{position:absolute;width:3px;height:54px;background:#9cc85f;opacity:.55;left:37px;top:17px;transform-origin:top;transform:rotate(36deg)}.lidar:after{content:'';position:absolute;width:95px;height:95px;border:1px solid #a5cf6d75;border-radius:50%;left:-47px;top:-20px}.pin{position:absolute;top:35%;left:76%;width:12px;height:12px;background:var(--orange);border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 5px #f2764526}.callout{position:absolute;top:29%;left:calc(76% + 17px);background:#fff;padding:8px 10px;font-size:9px;box-shadow:0 4px 16px #20231f10}.callout b{display:block;font-size:10px;margin-bottom:3px}.visual-foot{position:absolute;bottom:16px;left:20px;right:20px;display:flex;justify-content:space-between;color:#6b7167;font-size:9px}.stats{border-top:1px solid var(--line);border-bottom:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:21px 0}.stat{padding:0 24px;border-right:1px solid var(--line)}.stat:first-child{padding-left:0}.stat:last-child{border:0}.stat .label{font-size:10px;color:var(--muted);margin-bottom:8px}.stat .value{font-size:13px;font-weight:600}.section{padding:96px 0}.section-head{display:flex;justify-content:space-between;align-items:end;margin-bottom:36px}.section-kicker{color:var(--muted);font-size:10px}.section h2{font-size:36px;letter-spacing:-.055em;margin:12px 0 0;font-weight:600}.section-note{font-size:12px;color:var(--muted);max-width:290px;line-height:1.7}.project-card{border:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;background:#eeefe8}.project-copy{padding:38px 40px;display:flex;flex-direction:column;align-items:flex-start}.tag{font-size:9px;text-transform:uppercase;padding:7px 9px;background:var(--green);border-radius:2px;margin-bottom:25px}.project-copy h3{font-size:27px;letter-spacing:-.045em;margin:0 0 11px}.project-copy>p{font-size:13px;line-height:1.8;color:#686e64;max-width:410px;margin:0}.chips{display:flex;gap:7px;flex-wrap:wrap;margin:20px 0 27px}.chip{font-size:9px;border:1px solid #cbd0c4;padding:6px 9px;color:#596055}.text-link{margin-top:auto;font-size:11px;font-weight:600;border-bottom:1px solid #8a9084;padding-bottom:4px}.project-art{background:#d8ddd1;min-height:360px;position:relative;overflow:hidden}.art-grid{position:absolute;inset:0;background-image:linear-gradient(#77816b1b 1px,transparent 1px),linear-gradient(90deg,#77816b1b 1px,transparent 1px);background-size:34px 34px}.rack{position:absolute;top:15%;bottom:15%;width:17%;border:5px solid #899184;border-top-width:8px;border-bottom-width:8px;background:repeating-linear-gradient(to bottom,transparent 0 45px,#92998b 46px 51px)}.r1{left:11%}.r2{left:42%}.r3{left:73%}.crate{position:absolute;width:37px;height:28px;background:#e3a85c;border:2px solid #be8743;box-shadow:inset 0 -5px #cf9650}.c1{left:17%;top:29%}.c2{left:48%;top:52%;background:#87a9cb;border-color:#6c8eaf;box-shadow:inset 0 -5px #7496b8}.c3{left:79%;top:37%}.route{position:absolute;left:18%;top:58%;width:67%;height:30%;border:2px dashed #6f9c3c;border-color:transparent transparent #6f9c3c #6f9c3c;border-radius:0 0 0 80%;transform:rotate(-10deg)}.mini-robot{position:absolute;left:48%;top:57%;width:40px;height:45px;border-radius:10px;background:#272e29;box-shadow:0 8px 14px #2224}.mini-robot:before{content:'';position:absolute;top:-6px;left:14px;width:12px;height:11px;border-radius:4px;background:#424b42;border:1px solid #697262}.mini-robot:after{content:'';position:absolute;top:14px;left:18px;width:5px;height:5px;background:var(--green);border-radius:50%;box-shadow:0 0 8px var(--green)}.coord{position:absolute;top:14px;left:16px;font-size:9px;color:#687063}.legend{position:absolute;right:15px;bottom:15px;background:#f4f4efdc;padding:9px 12px;font-size:9px;color:#60675b}.legend i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#729b43;margin-right:5px}.about{background:#e9eae2}.about-inner{display:grid;grid-template-columns:.85fr 1.15fr;gap:100px}.about h2{font-size:34px;line-height:1.2;letter-spacing:-.05em;margin:15px 0}.about-intro{font-size:13px;line-height:1.9;color:#686e64}.focus-list{border-top:1px solid #d0d3c9}.focus{padding:17px 0;border-bottom:1px solid #d0d3c9;display:grid;grid-template-columns:50px 1fr auto;gap:12px;align-items:center}.focus-num{font-size:10px;color:#8a9084}.focus strong{font-size:13px}.focus span:last-child{font-size:10px;color:#777d73}.contact{padding:78px 0;display:flex;justify-content:space-between;align-items:center}.contact h2{font-size:32px;letter-spacing:-.05em;margin:9px 0}.contact p{font-size:12px;color:var(--muted);margin:0}.footer{border-top:1px solid var(--line);padding:20px 0;display:flex;justify-content:space-between;font-size:10px;color:var(--muted)}.footer a{color:var(--ink)}@media(max-width:760px){.wrap{width:calc(100% - 36px)}.nav{height:64px}.nav-links{display:none}.hero{grid-template-columns:1fr;gap:38px;padding:65px 0 45px}.hero h1{font-size:62px}.visual{height:320px}.stats{grid-template-columns:1fr 1fr;row-gap:22px}.stat:nth-child(2){border:0}.stat:nth-child(3){padding-left:0}.section{padding:68px 0}.section-head{display:block}.section-note{margin-top:16px}.section h2{font-size:30px}.project-card{grid-template-columns:1fr}.project-art{min-height:280px;grid-row:1}.project-copy{padding:29px 24px;min-height:335px}.about-inner{grid-template-columns:1fr;gap:34px}.about h2{font-size:30px}.contact{align-items:flex-start;gap:22px;flex-direction:column}.footer{gap:12px;flex-wrap:wrap}}
-    .roadmap{margin-top:44px}.roadmap-head{display:flex;justify-content:space-between;align-items:end;margin-bottom:18px}.roadmap-title{font-size:16px;font-weight:600}.roadmap-note{font-size:10px;color:var(--muted)}.roadmap-grid{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);background:#eeefe8}.phase{padding:22px 24px;min-height:170px;border-right:1px solid var(--line)}.phase:last-child{border-right:0}.phase-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.phase-num{font-size:10px;color:var(--muted)}.phase-state{font-size:8px;padding:5px 7px;background:#e0e3da;color:#697064}.phase.active .phase-state{background:var(--green);color:#3c4d27}.phase h4{font-size:14px;margin:0 0 8px}.phase p{font-size:11px;line-height:1.7;color:#686e64;margin:0}.demo-pending{margin-top:18px;padding:12px 15px;background:#e9eae2;display:flex;align-items:center;justify-content:space-between;font-size:10px;color:#62675f}.demo-pending strong{font-size:10px;color:var(--ink)}
-    /* Full-screen, book-like page turns on desktop; natural scrolling remains on compact screens. */
-    @media(min-width:761px){html{scroll-snap-type:y mandatory;scroll-padding-top:76px;scroll-behavior:smooth}.nav{position:fixed;z-index:20;top:0;left:0;right:0;width:100%;padding-left:max(32px,calc((100vw - 1180px)/2));padding-right:max(32px,calc((100vw - 1180px)/2));background:#f4f4efed;backdrop-filter:blur(12px)}main{padding-top:76px}main>.hero,main>.stats,main>.section,main>.about,main>.contact{scroll-snap-align:start;scroll-snap-stop:always;min-height:calc(100svh - 76px)}main>.hero{padding-top:58px;padding-bottom:42px}main>.stats{align-content:center}main>.section{display:flex;flex-direction:column;justify-content:center;padding-top:48px;padding-bottom:48px}.section-head{margin-bottom:24px}.project-art{min-height:300px}.roadmap{margin-top:28px}.phase{min-height:145px;padding:18px 20px}.about-inner{align-content:center}.contact{min-height:calc(100svh - 76px)}}
-    @media(max-width:760px){.roadmap-grid{grid-template-columns:1fr}.phase{border-right:0;border-bottom:1px solid var(--line);min-height:auto}.phase:last-child{border-bottom:0}.roadmap-head{align-items:flex-start;gap:10px;flex-direction:column}.demo-pending{align-items:flex-start;gap:6px;flex-direction:column}}
-    @media(min-width:761px){.single-amr-video{grid-column:1/-1;width:min(820px,100%);justify-self:center;margin-top:24px}.single-amr-video video{max-height:390px}}
-    .demo-video{margin-top:18px;padding:18px;background:#e9eae2;border:1px solid var(--line)}.demo-video-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.demo-video-head strong{font-size:12px}.demo-video-head span{font-size:9px;color:var(--muted)}.demo-video video{display:block;width:100%;max-height:620px;aspect-ratio:16/9;object-fit:contain;background:#171a17}.demo-video figcaption{display:flex;justify-content:space-between;gap:12px;margin-top:10px;font-size:10px;color:var(--muted)}@media(max-width:760px){.roadmap-grid{grid-template-columns:1fr}.phase{border-right:0;border-bottom:1px solid var(--line);min-height:auto}.phase:last-child{border-bottom:0}.roadmap-head{align-items:flex-start;gap:10px;flex-direction:column}.demo-pending{align-items:flex-start;gap:6px;flex-direction:column}.demo-video{padding:12px}.demo-video-head{align-items:flex-start;gap:8px;flex-direction:column}.demo-video figcaption{flex-direction:column}}
-    .slam-intro{font-size:13px;line-height:1.8;color:#686e64;max-width:670px;margin:0 0 24px}.slam-gallery{display:grid;grid-template-columns:1.25fr 1fr;gap:16px}.slam-panel{margin:0;padding:16px;background:#e9eae2;border:1px solid var(--line)}.slam-panel img{display:block;width:100%;height:300px;object-fit:contain;background:#c8c8c8}.slam-panel:first-child img{image-rendering:pixelated}.slam-panel figcaption{display:flex;justify-content:space-between;gap:12px;margin-top:12px;font-size:11px;line-height:1.6;color:#596055}.slam-panel figcaption span:last-child{font-size:9px;color:var(--muted)}.slam-facts{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}.slam-facts span{font-size:10px;border:1px solid #cbd0c4;padding:7px 9px;color:#596055}@media(max-width:760px){.slam-gallery{grid-template-columns:1fr}.slam-panel img{height:auto;max-height:350px}.slam-panel figcaption{flex-direction:column;gap:2px}}
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>채희주 로봇 강화학습 포트폴리오</title>
+<meta name="description" content="시뮬레이션에서 학습한 정책을 실물 로봇팔과 이동 로봇에 옮긴 기록">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* 배치: 좁은 본문 단(읽기 폭) + 넓은 그림 단. 모든 수치와 그림에 실물(파랑)·시뮬(주황) 꼬리표를 붙인다. */
+:root{
+  --bg:#f2f3f1; --surface:#ffffff; --ink:#15191d; --muted:#5d666e; --line:#d5d9d6;
+  --real:#1857c4; --real-soft:#e3ecfb; --sim:#b4530a; --sim-soft:#fbeadb; --tape:#c9a43a;
+  --display:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#101315; --surface:#181c1f; --ink:#e9ecea; --muted:#9aa4ab; --line:#2c3338;
+    --real:#7fb0ff; --real-soft:#17263f; --sim:#f0a45c; --sim-soft:#38230f; --tape:#d6b450;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#101315; --surface:#181c1f; --ink:#e9ecea; --muted:#9aa4ab; --line:#2c3338;
+  --real:#7fb0ff; --real-soft:#17263f; --sim:#f0a45c; --sim-soft:#38230f; --tape:#d6b450;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.75;word-break:keep-all;overflow-wrap:anywhere}
+a{color:inherit}
+a:focus-visible,video:focus-visible{outline:2px solid var(--real);outline-offset:3px}
+img,video{max-width:100%;height:auto;display:block}
+.wrap{width:min(1120px,100% - 40px);margin-inline:auto}
+.mono{font-family:var(--mono);font-size:.78rem;letter-spacing:.02em}
+
+/* 머리 */
+.top{border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center;justify-content:space-between;padding-block:16px}
+.name{font-weight:700;text-decoration:none}
+.name span{color:var(--muted);font-weight:400;margin-left:10px}
+.top nav{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:.9rem}
+.top nav a{text-decoration:none;color:var(--muted)}
+.top nav a:hover{color:var(--ink)}
+
+/* 첫 화면 */
+.hero{padding-block:56px 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:44px;align-items:center}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(2rem,4.4vw,3.2rem);line-height:1.22;letter-spacing:-.03em;margin:0 0 20px;text-wrap:balance}
+.lead{color:var(--muted);max-width:34em;margin:0}
+.lead strong{color:var(--ink);font-weight:600}
+.mat{background:#111;border:6px solid var(--tape);padding:0}
+.mat video{width:100%}
+.cap{font-size:.86rem;color:var(--muted);margin:10px 0 0;line-height:1.6}
+
+/* 꼬리표 */
+.tag{display:inline-block;font-family:var(--mono);font-size:.72rem;font-weight:500;padding:1px 7px;border-radius:3px;margin-right:6px;vertical-align:.08em;white-space:nowrap}
+.tag.real{background:var(--real-soft);color:var(--real)}
+.tag.sim{background:var(--sim-soft);color:var(--sim)}
+
+/* 숫자 줄 */
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-block:1px solid var(--line);margin-bottom:8px}
+.figs div{padding:22px 20px 20px;border-left:1px solid var(--line)}
+.figs div:first-child{border-left:0;padding-left:0}
+.figs b{display:block;font-family:var(--mono);font-weight:500;font-size:clamp(1.5rem,3vw,2.1rem);line-height:1.2;font-variant-numeric:tabular-nums;margin:8px 0 4px}
+.figs span.t{display:block;font-size:.86rem;color:var(--muted);line-height:1.55}
+.note{font-size:.84rem;color:var(--muted);margin:0 0 8px}
+
+/* 구역 */
+section{padding-block:64px;border-top:1px solid var(--line)}
+section.first{border-top:0}
+.head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:20px 44px;margin-bottom:36px;align-items:end}
+.when{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:0 0 10px}
+h2{font-family:var(--display);font-weight:700;font-size:clamp(1.55rem,3vw,2.15rem);line-height:1.28;letter-spacing:-.025em;margin:0;text-wrap:balance}
+.head p{margin:0;color:var(--muted);max-width:38em}
+h3{font-family:var(--display);font-weight:600;font-size:1.15rem;line-height:1.45;margin:0 0 10px;text-wrap:balance}
+.prose{max-width:38em}
+.prose p{margin:0 0 14px}
+.prose ul{margin:0 0 14px;padding-left:1.15em}
+.prose li{margin-bottom:6px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px 44px;align-items:start;margin-bottom:48px}
+.two.wide-right{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}
+.two:last-child{margin-bottom:0}
+figure{margin:0}
+figure img,figure video{width:100%;border:1px solid var(--line);background:#fff}
+figure video{background:#111}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* 단계 */
+.steps{list-style:none;margin:0 0 48px;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border:1px solid var(--line);background:var(--surface)}
+.steps li{padding:20px 20px 22px;border-left:1px solid var(--line)}
+.steps li:first-child{border-left:0}
+.steps .n{font-family:var(--mono);font-size:.78rem;color:var(--muted)}
+.steps h3{font-size:1.02rem;margin:6px 0 8px}
+.steps p{margin:0;font-size:.9rem;color:var(--muted);line-height:1.65}
+
+/* 표 */
+.tbl{overflow-x:auto;margin-bottom:48px}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:.92rem;background:var(--surface);border:1px solid var(--line)}
+th,td{text-align:left;vertical-align:top;padding:11px 16px;border-bottom:1px solid var(--line);line-height:1.6}
+th{font-weight:600;font-size:.82rem;color:var(--muted)}
+tr:last-child td{border-bottom:0}
+td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* 한계 상자 */
+.limits{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--tape);padding:22px 26px}
+.limits h3{margin-bottom:8px}
+.limits ul{margin:0;padding-left:1.15em;max-width:46em}
+.limits li{margin-bottom:6px}
+
+/* 이력 */
+.cv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 44px}
+.cv dl{margin:0}
+.cv dt{font-family:var(--mono);font-size:.78rem;color:var(--muted);margin-top:18px}
+.cv dd{margin:2px 0 0}
+.cv dd small{display:block;color:var(--muted);font-size:.88rem;line-height:1.6}
+
+footer{border-top:1px solid var(--line);padding-block:36px 56px;color:var(--muted);font-size:.9rem}
+footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-between}
+
+@media (max-width:860px){
+  .hero,.head,.two,.two.wide-right,.cv{grid-template-columns:minmax(0,1fr)}
+  .hero{padding-block:36px 28px;gap:28px}
+  .figs{grid-template-columns:1fr 1fr}
+  .figs div{padding-left:0;border-left:0;border-top:1px solid var(--line)}
+  .figs div:nth-child(-n+2){border-top:0}
+  .figs div:nth-child(even){padding-left:18px;border-left:1px solid var(--line)}
+  .steps{grid-template-columns:1fr 1fr}
+  .steps li:nth-child(3){border-left:0}
+  .steps li:nth-child(n+3){border-top:1px solid var(--line)}
+  section{padding-block:44px}
+}
+@media (max-width:460px){
+  body{font-size:16px}
+  .steps{grid-template-columns:1fr}
+  .steps li{border-left:0;border-top:1px solid var(--line)}
+  .steps li:first-child{border-top:0}
+  .pair{grid-template-columns:1fr}
+}
+</style>
 </head>
 <body>
-  <header class="wrap nav">
-    <a class="brand" href="#top"><span class="brand-mark">W</span><span>warehouse<span style="color:#8a9084">.lab</span></span></a>
-    <nav class="nav-links"><a href="#project">프로젝트</a><a href="#about">관심 분야</a><a href="#contact">연락</a></nav>
-    <div class="nav-status"><span class="dot"></span><span>BUILDING IN PUBLIC</span></div>
-  </header>
-  <main id="top">
-    <section class="wrap hero">
+
+<header class="top">
+  <div class="wrap">
+    <a class="name" href="#top">채희주<span>로봇 강화학습</span></a>
+    <nav aria-label="구역">
+      <a href="#stand">상자 세우기</a>
+      <a href="#vision">스테레오 비전</a>
+      <a href="#amr">다중 로봇 주행</a>
+      <a href="#ifp">통합 프로젝트</a>
+      <a href="#about">이력</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+<div class="wrap">
+  <div class="hero">
+    <div>
+      <h1>시뮬레이션에서 배운 정책을 실물 로봇에서 돌립니다</h1>
+      <p class="lead">누운 상자를 집지 않고 <strong>밀어서 세우는 동작</strong>을 Isaac Sim에서 강화학습으로 학습하고, 재학습 없이 실물 로봇팔에 옮겼습니다. 실물에서 실패한 원인을 측정으로 찾아 시뮬레이션을 고친 과정을 기록했습니다.</p>
+    </div>
+    <figure>
+      <div class="mat">
+        <video controls muted loop playsinline preload="metadata" poster="assets/poster-hero.jpg" aria-label="로봇팔이 누운 상자를 밀어 세우고 집어서 이동 로봇 위 바구니에 넣는 영상">
+          <source src="assets/stand-pick-place.mp4" type="video/mp4">
+        </video>
+      </div>
+      <figcaption class="cap"><span class="tag real">실물</span>밀어 세우기(학습한 정책) → 집기 → 이동 로봇 위 바구니에 넣기. 구간별로 1.5~4배속 편집, 2026-12-28.</figcaption>
+    </figure>
+  </div>
+
+  <div class="figs">
+    <div><span class="tag real">실물</span><b>15 / 15</b><span class="t">최종 정책을 같은 위치에서 15회 반복해 모두 세움</span></div>
+    <div><span class="tag sim">시뮬</span><b>380 / 384</b><span class="t">각도 ±90°, 앞뒤 5 cm, 좌우 18 cm 범위 검증</span></div>
+    <div><span class="tag sim">시뮬</span><b>86.6시간</b><span class="t">학습 17회, 약 105만 판, 업데이트 3,363회</span></div>
+    <div><span class="tag sim">시뮬</span><b>56배</b><span class="t">CPU 환경 1개에서 GPU 환경 256개로 옮긴 속도</span></div>
+  </div>
+  <p class="note">실물 15회의 집계 기준: 3회는 안전 정지로 끝나 영상에서 상자가 선 것을 확인했고, 정책과 무관하게 멈춘 4회는 뺐습니다.</p>
+</div>
+
+<!-- ───────────── 상자 세우기 ───────────── -->
+<section id="stand" class="first">
+  <div class="wrap">
+    <div class="head">
       <div>
-        <div class="eyebrow mono">ROBOTICS · REINFORCEMENT LEARNING</div>
-        <h1>Teaching<br>robots to<br><span style="color:#87946f">find a way.</span></h1>
-        <p>안녕하세요. <strong>창고 로봇이 스스로 길을 찾는 방법</strong>을 만들고 있습니다. 시뮬레이션과 강화학습을 연결해, 복잡한 통로에서도 믿을 수 있는 자율주행을 연구합니다.</p>
-        <div class="hero-actions"><a class="btn primary" href="#project">프로젝트 보기 <span class="arr">↘</span></a><a class="btn" href="#about">더 알아보기</a></div>
+        <p class="when">2026.11 ~ 2026.12 · 개인 담당</p>
+        <h2>강화학습 기반 상자 세우기</h2>
       </div>
-      <div class="visual" aria-label="창고 통로를 주행하는 자율이동로봇 일러스트">
-        <div class="visual-top mono"><span>CONCEPT / WAREHOUSE NAVIGATION</span><span>ISAAC LAB · NOVA CARTER</span></div>
-        <div class="floor"></div><div class="aisle a1"></div><div class="aisle a2"></div><div class="aisle a3"></div><div class="path"></div>
-        <div class="robot"><div class="lidar"></div><div class="robot-top"></div><div class="robot-body"></div><div class="wheel w1"></div><div class="wheel w2"></div></div>
-        <span class="pin"></span><div class="callout"><b>목표 지점</b><span class="mono">GOAL</span></div>
-        <div class="visual-foot mono"><span>ILLUSTRATION</span><span>SIM DEMO: PREPARING</span></div>
+      <p>6축 로봇팔 JetCobot(myCobot 280)이 60 × 80 × 35 mm 상자를 그리퍼 손가락으로 밀어 90°로 세웁니다. 정해진 경로 없이, 스테레오 카메라로 본 상자 자세에 따라 PPO 정책이 다음 손끝 움직임을 정합니다.</p>
+    </div>
+
+    <ol class="steps">
+      <li><span class="n">01</span><h3>시뮬에서 가능한지 확인</h3><p>실물 관절 기록을 시뮬에 넣자 손끝이 바닥을 34 mm 뚫었습니다. 로봇 모델 3종을 비교하고 바닥 높이를 맞춘 뒤 상자가 서는 것을 재현했습니다.</p></li>
+      <li><span class="n">02</span><h3>학습 방법 찾기</h3><p>거의 선 상태에서 시작해 거꾸로 넓히는 커리큘럼을 썼습니다. 성공률이 0 %로 무너진 단계는 Beta 정책과 실패 벌점으로 회복했습니다.</p></li>
+      <li><span class="n">03</span><h3>실물과 차이 찾기</h3><p>같은 관절 궤적에서 시뮬 상자는 56.6°, 실물은 76°까지 기울었습니다. 손가락 충돌면, 관절 영점, 바닥 높이, 마찰을 하나씩 바꿔 원인을 갈랐습니다.</p></li>
+      <li><span class="n">04</span><h3>실물 적용과 범위 확대</h3><p>맞춘 시뮬에서 다시 학습한 정책이 재학습 없이 실물에서 성공했습니다. 이후 상자 위치와 각도 범위를 단계별로 넓혔습니다.</p></li>
+    </ol>
+
+    <div class="two wide-right">
+      <div class="prose">
+        <h3>시뮬이 실물과 같은지가 먼저였습니다</h3>
+        <p>처음 학습한 정책은 시뮬에서는 통과했지만 실물에서는 상자를 세우지 못했습니다. 실물이 상자를 세운 관절 기록을 시뮬에서 그대로 재생해 보니, 시뮬의 상자만 서지 않았습니다.</p>
+        <ul>
+          <li>손가락 충돌면이 실제 모양과 달라 실측 치수로 교체했습니다.</li>
+          <li>6번 관절 변환에 39° 오류가 있었고, 영점을 다시 맞춰 손끝 오차를 최대 11 mm에서 3 mm 아래로 줄였습니다.</li>
+          <li>마찰을 0.5에서 0.3으로 낮추자 상자가 섰고, 60°를 넘는 시각도 18.39초로 실물(18.53초)과 비슷해졌습니다. 0.3은 잰 값이 아니라 결과가 맞는 유효값입니다.</li>
+        </ul>
+        <p>이 값을 넣은 환경에서 8.3시간 학습한 정책이 12월 19일 실물에서 처음 성공했습니다.</p>
       </div>
-    </section>
-    <section class="wrap stats" aria-label="프로젝트 요약">
-      <div class="stat"><div class="label mono">PLATFORM</div><div class="value">NVIDIA Isaac Lab</div></div>
-      <div class="stat"><div class="label mono">ROBOT</div><div class="value">Nova Carter AMR</div></div>
-      <div class="stat"><div class="label mono">FOCUS</div><div class="value">자율 내비게이션</div></div>
-      <div class="stat"><div class="label mono">STATUS</div><div class="value">단계별 개발 중 <span style="color:#81a845">●</span></div></div>
-      <figure class="demo-video single-amr-video"><div class="demo-video-head"><strong>AMR 단일 주행 · Layout 99</strong><span class="mono">ISAAC SIM / BC POLICY</span></div><video controls playsinline preload="metadata" aria-label="Layout 99 창고에서 Nova Carter AMR 한 대가 주행하는 시뮬레이션"><source src="assets/amr-layout-99.mp4" type="video/mp4">브라우저가 MP4 동영상을 지원하지 않습니다.</video><figcaption><span>굴곡진 창고 통로에서 AMR 한 대가 목표 지점까지 주행합니다.</span><span class="mono">ROUTE OVERLAY HIDDEN</span></figcaption></figure>
-    </section>
-    <section class="wrap section" id="project">
-      <div class="section-head"><div><div class="section-kicker mono">01 / FEATURED PROJECT</div><h2>지금 만들고 있는 것</h2></div><p class="section-note">PPO 주행 학습부터 시작해 정적·동적 장애물 환경으로 확장합니다.</p></div>
-      <article class="project-card">
-        <div class="project-copy"><span class="tag mono">IN PROGRESS</span><h3>Warehouse AMR RL</h3><p>Nova Carter 자율이동로봇을 위한 창고 내비게이션 프로젝트입니다. PPO가 창고 환경에서 스스로 주행 경로를 학습하는 단계부터 시작해, 장애물을 고려한 경로 최적화로 확장합니다.</p><div class="chips"><span class="chip">Isaac Lab</span><span class="chip">Python</span><span class="chip">RSL-RL</span><span class="chip">PPO</span></div><a class="text-link" href="https://github.com/heejuchae/warehouse_amr_rl" target="_blank" rel="noreferrer">프로젝트 저장소 <span>↗</span></a></div>
-        <div class="project-art" aria-label="창고 레이아웃 위 주행 경로"><div class="art-grid"></div><span class="coord mono">WAREHOUSE / TOP VIEW</span><div class="rack r1"></div><div class="rack r2"></div><div class="rack r3"></div><div class="crate c1"></div><div class="crate c2"></div><div class="crate c3"></div><div class="route"></div><div class="mini-robot"></div><div class="legend"><i></i>학습 중인 경로</div></div>
-      </article>
-      <div class="roadmap">
-        <div class="roadmap-head"><div><div class="section-kicker mono">PROJECT ROADMAP</div><div class="roadmap-title">단계별 목표</div></div><span class="roadmap-note">진행 상황에 맞춰 업데이트합니다</span></div>
-        <div class="roadmap-grid">
-          <article class="phase active"><div class="phase-top"><span class="phase-num mono">PHASE 01</span><span class="phase-state mono">NOW</span></div><h4>PPO 자율 주행 학습</h4><p>창고 환경에서 PPO 정책이 목적지까지 스스로 통과하도록 학습합니다.</p></article>
-          <article class="phase"><div class="phase-top"><span class="phase-num mono">PHASE 02</span><span class="phase-state mono">NEXT</span></div><h4>장애물 경로 최적화</h4><p>정적·동적 장애물(사람, 로봇)이 있는 환경에서 안전하고 효율적인 경로를 탐색합니다.</p></article>
-          <article class="phase"><div class="phase-top"><span class="phase-num mono">PHASE 03</span><span class="phase-state mono">PLANNED</span></div><h4>추후 정의</h4><p>앞 단계의 결과를 확인한 뒤 다음 목표를 구체화합니다.</p></article>
+      <figure>
+        <video controls muted loop playsinline preload="metadata" poster="assets/poster-sim.jpg" aria-label="실물 로봇과 시뮬레이션이 같은 관절 움직임으로 상자를 세우는 비교 영상">
+          <source src="assets/real-vs-sim.mp4" type="video/mp4">
+        </video>
+        <figcaption class="cap"><span class="tag real">실물</span><span class="tag sim">시뮬</span>같은 관절 움직임으로 양쪽 모두 상자가 섭니다. 1.5배속.</figcaption>
+      </figure>
+    </div>
+
+    <div class="two">
+      <figure>
+        <div class="pair">
+          <img src="assets/finger-before.jpg" alt="원래 시뮬레이션 그리퍼 모델" loading="lazy" width="640" height="366">
+          <img src="assets/finger-after.jpg" alt="실측 치수로 바꾼 손가락 충돌면" loading="lazy" width="640" height="366">
         </div>
-        <figure class="demo-video"><div class="demo-video-head"><strong>AMR 두 대 교행 · Layout 99</strong><span class="mono">ISAAC SIM / PPO + YIELD</span></div><video controls playsinline preload="metadata" aria-label="Layout 99 창고에서 Nova Carter AMR 두 대가 교행하는 시뮬레이션"><source src="assets/amr-two-amr-layout-99.mp4" type="video/mp4">브라우저가 MP4 동영상을 지원하지 않습니다.</video><figcaption><span>좁은 통로에서 두 AMR이 마주쳤을 때 양보하고 통과하는 과정을 보여줍니다.</span><span class="mono">360° LIDAR VISUALIZATION</span></figcaption></figure>
+        <figcaption class="cap"><span class="tag sim">시뮬</span>왼쪽은 원래 모델, 오른쪽은 실제 손가락을 재서 바꾼 충돌면(빨강). 보이는 모양보다 충돌 모양이 결과를 바꿨습니다.</figcaption>
+      </figure>
+      <div class="prose">
+        <h3>범위는 못하는 곳을 찾아 넓혔습니다</h3>
+        <p>상자를 놓는 위치와 각도를 넓히자 성공률이 떨어졌습니다. 검증 384판을 각도와 거리 36칸으로 나눠 약한 칸을 찾고, 그 칸을 더 자주 연습시켰습니다.</p>
       </div>
-    </section>
-    <section class="wrap section" id="slam">
-      <div class="section-head"><div><div class="section-kicker mono">02 / MAPPING RESULT</div><h2>LiDAR로 만든 2D 지도</h2></div><p class="section-note">Isaac Sim 창고 AMR · ROS 2 Jazzy · slam_toolbox</p></div>
-      <p class="slam-intro">시뮬레이션 AMR의 2D LiDAR 스캔과 오도메트리를 slam_toolbox에 입력해 점유 격자 지도를 만들었습니다. 아래는 2026년 10월 24일 저장한 지도와 RViz에서 확인한 화면입니다.</p>
-      <div class="slam-gallery">
-        <figure class="slam-panel"><a href="assets/amr1-slam-map.png" target="_blank" rel="noreferrer"><img src="assets/amr1-slam-map.png" alt="AMR1이 LiDAR로 생성한 2D 점유 격자 지도. 검은색은 벽과 장애물, 흰색은 관측된 빈 공간, 회색은 아직 관측하지 않은 영역" loading="lazy"></a><figcaption><strong>저장된 점유 격자 지도</strong><span class="mono">OCCUPANCY GRID · 0.05 M/CELL</span></figcaption></figure>
-        <figure class="slam-panel"><a href="assets/amr1-slam-rviz.png" target="_blank" rel="noreferrer"><img src="assets/amr1-slam-rviz.png" alt="RViz에서 표시한 AMR1의 2D 지도와 레이저 스캔" loading="lazy"></a><figcaption><strong>RViz에서 본 지도와 스캔</strong><span class="mono">RVIZ · MAP FRAME</span></figcaption></figure>
+    </div>
+
+    <div class="tbl">
+      <table>
+        <thead><tr><th>막힌 것</th><th>원인</th><th>고친 방법</th><th>결과 (시뮬 384판)</th></tr></thead>
+        <tbody>
+          <tr><td>상자가 자 위로 올라탐</td><td>시뮬의 자 모양이 실물과 다름</td><td>길이와 충돌 모양 수정</td><td class="num">16판 중 7 → 16</td></tr>
+          <tr><td>특정 각도만 실패</td><td>모든 각도를 고르게 연습</td><td>성공률이 낮은 각도를 더 자주</td><td class="num">82.8 %</td></tr>
+          <tr><td>−90 ~ −60°는 거의 실패</td><td>180° 돌아간 같은 상자를 다르게 관측</td><td>같은 상태로 보이도록 관측 변환</td><td>해당 구간 해결</td></tr>
+          <tr><td>먼 상자가 약함</td><td>각도만 나누고 거리는 안 나눔</td><td>각도 × 거리 36칸으로 집중 학습</td><td class="num">99.5 %</td></tr>
+          <tr><td>몇 칸이 90 %에 머묾</td><td>밀다가 경계를 넘으면 관측이 급변</td><td>잘하는 두 모델을 교사로 이어 학습</td><td class="num">99.0 %, 약한 칸 90.6 → 95.1 %</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="two">
+      <figure>
+        <video controls muted loop playsinline preload="metadata" poster="assets/poster-rep.jpg" aria-label="마커 없는 상자를 로봇팔이 밀어 세우는 영상">
+          <source src="assets/markerless-rep.mp4" type="video/mp4">
+        </video>
+        <figcaption class="cap"><span class="tag real">실물</span>마커 없이 윤곽으로 상자를 인식해 13걸음 만에 세운 실행. 마지막 기울기 93.4°.</figcaption>
+      </figure>
+      <div class="prose">
+        <h3>최종 정책 반복 검증</h3>
+        <p>최종 정책을 재학습 없이 같은 위치에서 15회 반복했습니다. 한 회에 12~14걸음, 약 20초가 걸렸고 회차마다 상자를 다시 눕혔습니다. 11~15회는 바닥 마커를 떼고 실행했고, 13~15회는 세운 상자를 집어 이동 로봇에 넣는 데까지 이어서 성공했습니다.</p>
+        <figure>
+          <img src="assets/repeat-grid.jpg" alt="11회부터 15회까지 상자가 선 마지막 장면 다섯 장" loading="lazy" width="1600" height="374">
+          <figcaption class="cap"><span class="tag real">실물</span>11~15회의 마지막 장면.</figcaption>
+        </figure>
       </div>
-      <div class="slam-facts"><span>LiDAR /amr1/scan</span><span>scan matching + loop closure</span><span>관측되지 않은 영역은 회색으로 표시</span></div>
-    </section>
-    <section class="about" id="about"><div class="wrap section about-inner">
-      <div><div class="section-kicker mono">02 / WHAT I EXPLORE</div><h2>시뮬레이션에서<br>현실의 로봇까지.</h2><p class="about-intro">로봇이 낯선 환경에서도 안정적으로 움직이려면 무엇이 필요할까요? 태스크 설계부터 학습, 평가까지 작은 실험을 차곡차곡 쌓아갑니다.</p></div>
-      <div class="focus-list"><div class="focus"><span class="focus-num mono">01</span><strong>강화학습 기반 주행 정책</strong><span>학습 · 보상 설계</span></div><div class="focus"><span class="focus-num mono">02</span><strong>장애물과 좁은 통로 대응</strong><span>환경 · 일반화</span></div><div class="focus"><span class="focus-num mono">03</span><strong>시뮬레이션 평가 도구</strong><span>벤치마크 · 반복 실험</span></div><div class="focus"><span class="focus-num mono">04</span><strong>ROS 2 로봇 시스템</strong><span>통합 · 자율주행</span></div></div>
-    </div></section>
-    <section class="wrap contact" id="contact"><div><div class="section-kicker mono">03 / SAY HELLO</div><h2>로봇 이야기를 나눠요.</h2><p>프로젝트나 자율이동로봇에 대해 이야기하고 싶다면 편하게 연락해 주세요.</p></div><a class="btn primary" href="mailto:hello@example.com">이메일 보내기 <span class="arr">↗</span></a></section>
-  </main>
-  <footer class="wrap footer"><span>© 2026 warehouse.lab</span><span>Made with curiosity &amp; coffee.</span><a href="#top">맨 위로 ↑</a></footer>
+    </div>
+
+    <div class="limits">
+      <h3>아직 안 되는 것</h3>
+      <ul>
+        <li><span class="tag real">실물</span>임의 위치 6곳에 놓은 시험에서는 2곳만 세웠습니다. 3곳은 35걸음 안에 세우지 못했고 1곳은 비전이 실패했습니다. 시뮬의 99 %가 실물 임의 위치로는 아직 이어지지 않습니다.</li>
+        <li><span class="tag sim">시뮬</span>먼 상자를 세운 실물 궤적을 시뮬에서 재생하면 9가지 조건 모두 39°를 넘지 못했습니다. 시뮬이 여전히 실물보다 상자를 덜 밉니다.</li>
+        <li><span class="tag real">실물</span>서보가 0.1° 수준의 작은 명령 변화에 반응하지 않는 현상을 레지스터 값으로 추적했습니다. 목표값은 서보에 도달했고, 원인은 비례 제어만 쓰는 서보가 정지 마찰을 넘지 못하는 것이었습니다. 보상 로직은 접촉이 없는 조건에서만 검증했습니다.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── 스테레오 비전 ───────────── -->
+<section id="vision">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <p class="when">2026.11 · 개인 담당</p>
+        <h2>스테레오 카메라로 상자 자세 추정</h2>
+      </div>
+      <p>정책의 입력이 되는 상자 위치와 기울기를 카메라 두 대로 구했습니다. 체커보드로 스테레오 보정을 하고, 상자의 3D 직육면체 모델을 좌우 영상의 윤곽선에 맞춰 자세를 계산합니다.</p>
+    </div>
+
+    <div class="two wide-right">
+      <div class="prose">
+        <h3>윤곽이 잘려 나가던 문제</h3>
+        <p>저장한 100프레임 중 59프레임만 기하 검증을 통과했습니다. 실패한 프레임을 보니 오른쪽 영상에서 실제 외곽선이 탐색 영역 밖(17~41픽셀)에 있어 버려지고 있었습니다. 상자 영역을 대략 잡는 마스크가 일부를 놓친 것이 원인이었고, 좌표 변환 오류는 아니었습니다.</p>
+        <p>마스크 복구만 고치고 통과 기준은 그대로 둔 채 같은 100프레임을 다시 평가했습니다.</p>
+        <ul>
+          <li>기하 검증 통과 59 → 90프레임</li>
+          <li>경계 오차 평균 3.78 → 2.47픽셀</li>
+          <li>바닥 접촉 오차 평균 2.49 → 2.06 mm</li>
+          <li>기존에 통과하던 프레임 중 탈락한 것은 없음</li>
+        </ul>
+        <p>통과율은 180° 대칭을 같은 자세로 본 값이고, 절대 정확도를 잰 것은 아닙니다.</p>
+      </div>
+      <figure>
+        <img src="assets/stereo-mask.jpg" alt="좌우 카메라 영상에서 수정 전후의 윤곽 탐색 영역 비교" loading="lazy" width="1420" height="930">
+        <figcaption class="cap"><span class="tag real">실물</span>52번 프레임의 좌우 영상. 왼쪽 열이 수정 전, 오른쪽 열이 수정 후. 주황색이 버려지던 외곽선입니다.</figcaption>
+      </figure>
+    </div>
+
+    <div class="two">
+      <figure>
+        <img src="assets/stereo-pair.jpg" alt="스테레오 카메라 좌우 영상에 ArUco 마커와 상자가 보이는 화면" loading="lazy" width="1070" height="301">
+        <figcaption class="cap"><span class="tag real">실물</span>마커 삼각측량으로 좌표계를 맞추던 초기 화면.</figcaption>
+      </figure>
+      <div class="prose">
+        <h3>실물 실행에서의 쓰임</h3>
+        <p>이 방식이 이후 강화학습 실물 실행의 관측이 됐습니다. 마지막 반복 검증에서는 마커 없이 윤곽만으로 상자를 추적했습니다. 실행 전에 카메라가 1.5픽셀 이상 틀어졌는지 검사해, 넘으면 팔을 움직이지 않도록 했습니다.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── 다중 로봇 주행 ───────────── -->
+<section id="amr">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <p class="when">2026.10 ~ 2026.11 · 개인 실험</p>
+        <h2>여러 이동 로봇의 충돌 회피 주행</h2>
+      </div>
+      <p>공개된 두 방법을 ROS 2에 연결해 시뮬레이션과 실물 이동 로봇에 적용했습니다. 하나는 강화학습 충돌 회피 정책(RL-RVO), 다른 하나는 확산 모델로 여러 로봇의 경로를 함께 계획하는 MMD입니다. 모델은 공개본을 썼고, 제가 한 일은 연결과 적용, 원인 분석입니다.</p>
+    </div>
+
+    <div class="two wide-right">
+      <div class="prose">
+        <h3>정책이 아니라 입력이 문제였습니다</h3>
+        <p>RL-RVO 정책을 Gazebo의 TurtleBot3 8대에 붙였습니다. 바퀴 주행거리로 위치를 주면 9회 중 8대가 모두 도착한 판이 없었고, 로봇별로는 72대 중 36대만 도착했습니다.</p>
+        <p>같은 정책과 같은 속도 제한에서 실제 위치를 입력으로 주자 4회 모두 8대가 도착했습니다. 정책을 다시 학습하기 전에 위치 추정부터 고쳐야 한다는 결론이었습니다. 실제로 시도한 파인튜닝 후보는 3회 중 2회 성공으로 원본(3회 중 3회)보다 나빠 배포하지 않았습니다.</p>
+      </div>
+      <figure>
+        <img src="assets/odom-vs-world.jpg" alt="로봇 여덟 대의 최종 목표 거리. 바퀴 주행거리 입력은 흩어져 있고 실제 위치 입력은 모두 성공 반경 안" loading="lazy" width="1600" height="727">
+        <figcaption class="cap"><span class="tag sim">시뮬</span>로봇별 최종 목표 거리. 주황 점은 바퀴 주행거리 입력, 초록 표시는 실제 위치 입력. 점선이 성공 반경 0.2 m.</figcaption>
+      </figure>
+    </div>
+
+    <div class="two wide-right">
+      <div class="prose">
+        <h3>확산 모델 경로 계획을 실물에</h3>
+        <p>MMD로 8대의 경로를 계획해 충돌 0건을 확인하고(계획 시간 20초), 이 경로를 Nav2에 넘겨 실물 이동 로봇 Pinky를 주행시켰습니다. 기록한 73회 중 30회가 목표에 도착했고 43회는 중단됐습니다.</p>
+        <p>중단 원인은 경로 계획이 아니었습니다. 경로 추종 제어기가 요청한 좌표 변환 시각이 최신 위치 추정보다 28~37 ms 앞서 있었고, 가까운 목표는 도착하지만 긴 목표에서 중단됐습니다. 허용 시간을 늘려 한 번 성공한 것은 해결의 증거로 보지 않았습니다.</p>
+        <p>두 번째 Pinky가 네트워크에서 보이지 않던 문제는 패킷을 떠서 탐색 멀티캐스트가 전달되지 않는 것을 확인하고, 상대 주소를 직접 지정해 해결했습니다.</p>
+      </div>
+      <figure>
+        <img src="assets/rl-vs-mmd.jpg" alt="로봇 여덟 대가 원형으로 자리를 바꾸는 궤적. 왼쪽 MMD, 오른쪽 RL-RVO" loading="lazy" width="1800" height="840">
+        <figcaption class="cap"><span class="tag sim">시뮬</span>TurtleBot3 8대가 맞은편으로 자리를 바꾸는 궤적. 왼쪽이 MMD 경로 추종, 오른쪽이 RL-RVO. 둘 다 8대 도착.</figcaption>
+      </figure>
+    </div>
+
+    <div class="two">
+      <figure>
+        <img src="assets/pinky-dual-plan.jpg" alt="실제 지도 위에 그린 로봇 두 대의 계획 경로" loading="lazy" width="1400" height="840">
+        <figcaption class="cap"><span class="tag real">실물 지도</span>실제로 만든 지도와 측정한 시작 위치에서 MMD가 계획한 Pinky 2대의 경로. 점선이 원본, 실선이 다듬은 경로.</figcaption>
+      </figure>
+      <div class="prose">
+        <h3>두 대 동시 주행은 구현까지</h3>
+        <p>두 로봇의 경로를 한 번에 계획하고, 한 대가 늦으면 둘 다 기준 시각을 멈추는 동기 추종 제어를 만들었습니다. 위치 추정이 튀어도 기준이 흔들리지 않도록 시작 시점의 좌표 정렬을 고정했고, 이 동작은 회귀 시험 4개로 확인했습니다. 실물 두 대에서의 검증은 마치지 못했습니다.</p>
+        <figure>
+          <video controls muted loop playsinline preload="metadata" aria-label="창고 통로에서 이동 로봇 두 대가 마주쳐 양보하고 지나가는 시뮬레이션 영상">
+            <source src="assets/two-amr-isaac.mp4" type="video/mp4">
+          </video>
+          <figcaption class="cap"><span class="tag sim">시뮬</span>그 전에 Isaac Lab에서 만든 창고 주행 환경. 좁은 통로에서 두 대가 양보하고 지나갑니다.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── 통합 프로젝트 ───────────── -->
+<section id="ifp">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <p class="when">2026.11 ~ 2026.12 · 6인 팀</p>
+        <h2>IFP: 주문부터 출고까지 로봇 6대 통합</h2>
+      </div>
+      <p>고객이 주문하면 로봇팔이 상품을 담고 이동 로봇이 운반하는 팝업스토어 자동화 시스템입니다. ROS 2 관제가 로봇팔 3대와 이동 로봇 3대에 작업을 배정합니다. 저는 로봇팔 강화학습을 맡았습니다.</p>
+    </div>
+
+    <div class="two">
+      <div class="prose">
+        <h3>맡은 일</h3>
+        <ul>
+          <li>누운 상품을 세우는 정책 학습과 실물 검증 (위 상자 세우기)</li>
+          <li>세우기 → 집기 → 이동 로봇 위 바구니에 넣기를 한 동작으로 연결</li>
+          <li>이 동작을 관제가 부를 수 있는 팀 ROS 2 노드로 감싸기</li>
+        </ul>
+        <p>PC가 비전과 정책 계산을 하고, 로봇의 Raspberry Pi는 카메라 영상 송출과 관절 명령 실행만 맡는 구조입니다. 무선 지연이 0.5초를 넘으면 멈추고, 서보가 40 °C에 닿으면 쉬게 하는 안전 규칙을 넣었습니다.</p>
+      </div>
+      <figure>
+        <video controls muted loop playsinline preload="metadata" poster="assets/poster-random.jpg" aria-label="임의 위치에 놓인 마커 상자를 로봇팔이 밀어 세우는 영상">
+          <source src="assets/random-pose.mp4" type="video/mp4">
+        </video>
+        <figcaption class="cap"><span class="tag real">실물</span>임의 위치에 놓은 상자를 25걸음 만에 세운 실행(마지막 기울기 88.6°). 같은 날 6곳 중 성공한 2곳 가운데 하나입니다.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── 이력 ───────────── -->
+<section id="about">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <p class="when">이력</p>
+        <h2>강화학습을 네트워크에서 로봇으로</h2>
+      </div>
+      <p>석사 과정에서 강화학습으로 TCP 전송량을 조절하는 연구를 했고, 지금은 같은 방법을 실제 로봇에 연결하는 일을 하고 있습니다.</p>
+    </div>
+    <div class="cv">
+      <dl>
+        <dt>석사 · 인공지능학과</dt>
+        <dd>국립한밭대학교<small>Pacemaker-CC: 가용 전송 속도를 추정하고, 그 속도를 기준으로 보상을 정규화해 DQN으로 전송량을 조절</small></dd>
+        <dt>학사 · 컴퓨터공학과</dt>
+        <dd>국립한밭대학교<small>캡스톤: CCTV 영상에서 YOLO로 사람을 탐지하고 LSTM으로 혼잡도 예측</small></dd>
+      </dl>
+      <dl>
+        <dt>위촉연구원 · 7개월</dt>
+        <dd>ETRI 재정경제정책센터<small>비상장기업 소득금액 예측을 위한 데이터 분석과 변수 선택</small></dd>
+        <dt>대회</dt>
+        <dd>LG XForecast Challenge 최종 10위<small>WorldQuant IQC 2026 Global Rank 411</small></dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>채희주 · Heeju Chae</span>
+    <span><a href="https://github.com/heejuchae">github.com/heejuchae</a></span>
+  </div>
+</footer>
+
 </body>
 </html>
