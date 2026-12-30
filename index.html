@@ -301,10 +301,19 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
         </ul>
         <p>통과율은 180° 대칭을 같은 자세로 본 값이고, 절대 정확도를 잰 것은 아닙니다.</p>
       </div>
-      <figure>
-        <img src="assets/stereo-mask.jpg" alt="좌우 카메라 영상에서 수정 전후의 윤곽 탐색 영역 비교" loading="lazy" width="1420" height="930">
-        <figcaption class="cap"><span class="tag real">실물</span>52번 프레임의 좌우 영상. 왼쪽 열이 수정 전, 오른쪽 열이 수정 후. 주황색이 버려지던 외곽선입니다.</figcaption>
-      </figure>
+      <div>
+        <figure>
+          <div class="pair">
+            <img src="assets/canny-left.jpg" alt="왼쪽 카메라 영상에서 검출한 상자 윤곽선" loading="lazy" width="729" height="495">
+            <img src="assets/canny-right.jpg" alt="오른쪽 카메라 영상에서 검출한 상자 윤곽선" loading="lazy" width="729" height="495">
+          </div>
+          <figcaption class="cap"><span class="tag real">실물</span>왼쪽·오른쪽 카메라에서 찾은 윤곽선(노랑, Canny).</figcaption>
+        </figure>
+        <figure style="margin-top:24px">
+          <img src="assets/stereo-match.jpg" alt="좌우 카메라 영상에서 같은 상자의 특징점을 초록 선으로 이은 그림" loading="lazy" width="1106" height="370">
+          <figcaption class="cap"><span class="tag real">실물</span>두 영상에서 상자의 같은 점끼리 이은 결과(초록 선).</figcaption>
+        </figure>
+      </div>
     </div>
 
     <div class="two">
