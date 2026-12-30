@@ -1,10 +1,12 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>채희주 로봇 강화학습 포트폴리오</title>
-<meta name="description" content="시뮬레이션에서 학습한 정책을 실물 로봇팔과 이동 로봇에 옮긴 기록">
+<title>Heeju Chea | Robot Reinforcement Learning Portfolio</title>
+<meta name="description" content="Moving policies trained in simulation to a real robot arm and mobile robots">
+<link rel="alternate" hreflang="ko" href="https://heejuchae.github.io/ko/">
+<link rel="alternate" hreflang="en" href="https://heejuchae.github.io/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -141,337 +143,23 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
   .steps li:first-child{border-top:0}
   .pair{grid-template-columns:1fr}
 }
+.lang{display:inline-flex;border:1px solid var(--line);border-radius:4px;overflow:hidden;font-size:.84rem}
+.top nav .lang a,.top nav .lang span{padding:2px 10px}
+.lang span{background:var(--ink);color:var(--bg)}
+body{word-break:normal;overflow-wrap:break-word}
 </style>
 </head>
 <body>
-
-<header class="top">
-  <div class="wrap">
-    <a class="name" href="#top">채희주<span>로봇 강화학습</span></a>
-    <nav aria-label="구역">
-      <a href="#stand">상자 세우기</a>
-      <a href="#vision">스테레오 비전</a>
-      <a href="#amr">다중 로봇 주행</a>
-      <a href="#ifp">통합 프로젝트</a>
-      <a href="#about">이력</a>
-    </nav>
-  </div>
-</header>
-
-<main id="top">
-
-<div class="wrap">
-  <div class="hero">
-    <div>
-      <h1>시뮬레이션에서 배운 정책을 실물 로봇에서 돌립니다</h1>
-      <p class="lead">누운 상자를 집지 않고 <strong>밀어서 세우는 동작</strong>을 Isaac Sim에서 강화학습으로 학습하고, 재학습 없이 실물 로봇팔에 옮겼습니다. 실물에서 실패한 원인을 측정으로 찾아 시뮬레이션을 고친 과정을 기록했습니다.</p>
-    </div>
-    <figure>
-      <div class="mat">
-        <video controls muted loop playsinline preload="metadata" poster="assets/poster-hero.jpg" aria-label="로봇팔이 누운 상자를 밀어 세우고 집어서 이동 로봇 위 바구니에 넣는 영상">
-          <source src="assets/stand-pick-place.mp4" type="video/mp4">
-        </video>
-      </div>
-      <figcaption class="cap"><span class="tag real">실물</span>밀어 세우기(학습한 정책) → 집기 → 이동 로봇 위 바구니에 넣기. 구간별로 1.5~4배속 편집, 2026-12-28.</figcaption>
-    </figure>
-  </div>
-
-  <div class="figs">
-    <div><span class="tag real">실물</span><b>15 / 15</b><span class="t">최종 정책을 같은 위치에서 15회 반복해 모두 세움</span></div>
-    <div><span class="tag sim">시뮬</span><b>380 / 384</b><span class="t">각도 ±90°, 앞뒤 5 cm, 좌우 18 cm 범위 검증</span></div>
-    <div><span class="tag sim">시뮬</span><b>86.6시간</b><span class="t">학습 17회, 약 105만 판, 업데이트 3,363회</span></div>
-    <div><span class="tag sim">시뮬</span><b>56배</b><span class="t">CPU 환경 1개에서 GPU 환경 256개로 옮긴 속도</span></div>
-  </div>
-  <p class="note">실물 15회의 집계 기준: 3회는 안전 정지로 끝나 영상에서 상자가 선 것을 확인했고, 정책과 무관하게 멈춘 4회는 뺐습니다.</p>
-</div>
-
-<!-- ───────────── 상자 세우기 ───────────── -->
-<section id="stand" class="first">
-  <div class="wrap">
-    <div class="head">
-      <div>
-        <p class="when">2026.11 ~ 2026.12 · 개인 담당</p>
-        <h2>강화학습 기반 상자 세우기</h2>
-      </div>
-      <p>6축 로봇팔 JetCobot(myCobot 280)이 60 × 80 × 35 mm 상자를 그리퍼 손가락으로 밀어 90°로 세웁니다. 정해진 경로 없이, 스테레오 카메라로 본 상자 자세에 따라 PPO 정책이 다음 손끝 움직임을 정합니다.</p>
-    </div>
-
-    <ol class="steps">
-      <li><span class="n">01</span><h3>시뮬에서 가능한지 확인</h3><p>실물 관절 기록을 시뮬에 넣자 손끝이 바닥을 34 mm 뚫었습니다. 로봇 모델 3종을 비교하고 바닥 높이를 맞춘 뒤 상자가 서는 것을 재현했습니다.</p></li>
-      <li><span class="n">02</span><h3>학습 방법 찾기</h3><p>거의 선 상태에서 시작해 거꾸로 넓히는 커리큘럼을 썼습니다. 성공률이 0 %로 무너진 단계는 Beta 정책과 실패 벌점으로 회복했습니다.</p></li>
-      <li><span class="n">03</span><h3>실물과 차이 찾기</h3><p>같은 관절 궤적에서 시뮬 상자는 56.6°, 실물은 76°까지 기울었습니다. 손가락 충돌면, 관절 영점, 바닥 높이, 마찰을 하나씩 바꿔 원인을 갈랐습니다.</p></li>
-      <li><span class="n">04</span><h3>실물 적용과 범위 확대</h3><p>맞춘 시뮬에서 다시 학습한 정책이 재학습 없이 실물에서 성공했습니다. 이후 상자 위치와 각도 범위를 단계별로 넓혔습니다.</p></li>
-    </ol>
-
-    <div class="two wide-right">
-      <div class="prose">
-        <h3>시뮬이 실물과 같은지가 먼저였습니다</h3>
-        <p>처음 학습한 정책은 시뮬에서는 통과했지만 실물에서는 상자를 세우지 못했습니다. 실물이 상자를 세운 관절 기록을 시뮬에서 그대로 재생해 보니, 시뮬의 상자만 서지 않았습니다.</p>
-        <ul>
-          <li>손가락 충돌면이 실제 모양과 달라 실측 치수로 교체했습니다.</li>
-          <li>6번 관절 변환에 39° 오류가 있었고, 영점을 다시 맞춰 손끝 오차를 최대 11 mm에서 3 mm 아래로 줄였습니다.</li>
-          <li>마찰을 0.5에서 0.3으로 낮추자 상자가 섰고, 60°를 넘는 시각도 18.39초로 실물(18.53초)과 비슷해졌습니다. 0.3은 잰 값이 아니라 결과가 맞는 유효값입니다.</li>
-        </ul>
-        <p>이 값을 넣은 환경에서 8.3시간 학습한 정책이 12월 19일 실물에서 처음 성공했습니다.</p>
-      </div>
-      <figure>
-        <video controls muted loop playsinline preload="metadata" poster="assets/poster-sim.jpg" aria-label="실물 로봇과 시뮬레이션이 같은 관절 움직임으로 상자를 세우는 비교 영상">
-          <source src="assets/real-vs-sim.mp4" type="video/mp4">
-        </video>
-        <figcaption class="cap"><span class="tag real">실물</span><span class="tag sim">시뮬</span>같은 관절 움직임으로 양쪽 모두 상자가 섭니다. 1.5배속.</figcaption>
-      </figure>
-    </div>
-
-    <div class="two">
-      <figure>
-        <div class="pair">
-          <img src="assets/gripper-stock.jpg" alt="JetCobot 기본 그리퍼 모델. 손끝이 넓고 속이 파인 모양" loading="lazy" width="640" height="730">
-          <img src="assets/gripper-after.jpg" alt="수정한 시뮬레이션 그리퍼. 손끝이 실측 치수의 좁은 기둥" loading="lazy" width="640" height="730">
-        </div>
-        <figcaption class="cap"><span class="tag sim">시뮬</span>왼쪽이 JetCobot 기본 그리퍼, 오른쪽이 손끝을 바꾼 현재 모델. 같은 방향, 같은 관절각입니다. 노란 부분이 상자에 닿는 손끝이고, 오른쪽은 충돌 계산에 쓰는 모양을 표시했습니다.</figcaption>
-      </figure>
-      <div class="prose">
-        <h3>손끝을 실제 치수로 바꿨습니다</h3>
-        <p>기본 모델의 손끝은 실제 손가락과 모양이 달랐습니다. 실제 손가락을 재서 상자와 부딪히는 면을 10 × 14 × 25 mm 기둥으로 바꿨습니다.</p>
-        <p>학습용 시뮬에서 그리퍼가 손목에 180° 돌아간 채 달려 있던 것도 이때 찾아 바로잡았습니다. 눈에 보이는 모양보다 충돌 모양이 결과를 바꿨습니다.</p>
-      </div>
-    </div>
-
-    <div class="prose">
-      <h3>범위는 못하는 곳을 찾아 넓혔습니다</h3>
-      <p>상자를 놓는 위치와 각도를 넓히자 성공률이 떨어졌습니다. 검증 384판을 각도와 거리 36칸으로 나눠 약한 칸을 찾고, 그 칸을 더 자주 연습시켰습니다.</p>
-    </div>
-    <div class="tbl">
-      <table>
-        <thead><tr><th>막힌 것</th><th>원인</th><th>고친 방법</th><th>결과 (시뮬 384판)</th></tr></thead>
-        <tbody>
-          <tr><td>상자가 자 위로 올라탐</td><td>시뮬의 자 모양이 실물과 다름</td><td>길이와 충돌 모양 수정</td><td class="num">16판 중 7 → 16</td></tr>
-          <tr><td>특정 각도만 실패</td><td>모든 각도를 고르게 연습</td><td>성공률이 낮은 각도를 더 자주</td><td class="num">82.8 %</td></tr>
-          <tr><td>−90 ~ −60°는 거의 실패</td><td>180° 돌아간 같은 상자를 다르게 관측</td><td>같은 상태로 보이도록 관측 변환</td><td>해당 구간 해결</td></tr>
-          <tr><td>먼 상자가 약함</td><td>각도만 나누고 거리는 안 나눔</td><td>각도 × 거리 36칸으로 집중 학습</td><td class="num">99.5 %</td></tr>
-          <tr><td>몇 칸이 90 %에 머묾</td><td>밀다가 경계를 넘으면 관측이 급변</td><td>잘하는 두 모델을 교사로 이어 학습</td><td class="num">99.0 %, 약한 칸 90.6 → 95.1 %</td></tr>
-        </tbody>
-      </table>
-    </div>
-
-    <div class="two">
-      <figure>
-        <video controls muted loop playsinline preload="metadata" poster="assets/poster-rep.jpg" aria-label="마커 없는 상자를 로봇팔이 밀어 세우는 영상">
-          <source src="assets/markerless-rep.mp4" type="video/mp4">
-        </video>
-        <figcaption class="cap"><span class="tag real">실물</span>마커 없이 윤곽으로 상자를 인식해 13걸음 만에 세운 실행. 마지막 기울기 93.4°.</figcaption>
-      </figure>
-      <div class="prose">
-        <h3>최종 정책 반복 검증</h3>
-        <p>최종 정책을 재학습 없이 같은 위치에서 15회 반복했습니다. 한 회에 12~14걸음, 약 20초가 걸렸고 회차마다 상자를 다시 눕혔습니다. 11~15회는 바닥 마커를 떼고 실행했고, 13~15회는 세운 상자를 집어 이동 로봇에 넣는 데까지 이어서 성공했습니다.</p>
-        <figure>
-          <img src="assets/repeat-grid.jpg" alt="11회부터 15회까지 상자가 선 마지막 장면 다섯 장" loading="lazy" width="1600" height="374">
-          <figcaption class="cap"><span class="tag real">실물</span>11~15회의 마지막 장면.</figcaption>
-        </figure>
-      </div>
-    </div>
-
-    <div class="limits">
-      <h3>아직 안 되는 것</h3>
-      <ul>
-        <li><span class="tag real">실물</span>임의 위치 6곳에 놓은 시험에서는 2곳만 세웠습니다. 3곳은 35걸음 안에 세우지 못했고 1곳은 비전이 실패했습니다. 시뮬의 99 %가 실물 임의 위치로는 아직 이어지지 않습니다.</li>
-        <li><span class="tag sim">시뮬</span>먼 상자를 세운 실물 궤적을 시뮬에서 재생하면 9가지 조건 모두 39°를 넘지 못했습니다. 시뮬이 여전히 실물보다 상자를 덜 밉니다.</li>
-        <li><span class="tag real">실물</span>서보가 0.1° 수준의 작은 명령 변화에 반응하지 않는 현상을 레지스터 값으로 추적했습니다. 목표값은 서보에 도달했고, 원인은 비례 제어만 쓰는 서보가 정지 마찰을 넘지 못하는 것이었습니다. 보상 로직은 접촉이 없는 조건에서만 검증했습니다.</li>
-      </ul>
-    </div>
-  </div>
-</section>
-
-<!-- ───────────── 스테레오 비전 ───────────── -->
-<section id="vision">
-  <div class="wrap">
-    <div class="head">
-      <div>
-        <p class="when">2026.11 · 개인 담당</p>
-        <h2>스테레오 카메라로 상자 자세 추정</h2>
-      </div>
-      <p>정책의 입력이 되는 상자 위치와 기울기를 카메라 두 대로 구했습니다. 체커보드로 스테레오 보정을 하고, 상자의 3D 직육면체 모델을 좌우 영상의 윤곽선에 맞춰 자세를 계산합니다.</p>
-    </div>
-
-    <div class="two wide-right">
-      <div class="prose">
-        <h3>윤곽이 잘려 나가던 문제</h3>
-        <p>저장한 100프레임 중 59프레임만 기하 검증을 통과했습니다. 실패한 프레임을 보니 오른쪽 영상에서 실제 외곽선이 탐색 영역 밖(17~41픽셀)에 있어 버려지고 있었습니다. 상자 영역을 대략 잡는 마스크가 일부를 놓친 것이 원인이었고, 좌표 변환 오류는 아니었습니다.</p>
-        <p>마스크 복구만 고치고 통과 기준은 그대로 둔 채 같은 100프레임을 다시 평가했습니다.</p>
-        <ul>
-          <li>기하 검증 통과 59 → 90프레임</li>
-          <li>경계 오차 평균 3.78 → 2.47픽셀</li>
-          <li>바닥 접촉 오차 평균 2.49 → 2.06 mm</li>
-          <li>기존에 통과하던 프레임 중 탈락한 것은 없음</li>
-        </ul>
-        <p>통과율은 180° 대칭을 같은 자세로 본 값이고, 절대 정확도를 잰 것은 아닙니다.</p>
-      </div>
-      <div>
-        <figure>
-          <div class="pair">
-            <img src="assets/canny-left.jpg" alt="왼쪽 카메라 영상에서 검출한 상자 윤곽선" loading="lazy" width="729" height="495">
-            <img src="assets/canny-right.jpg" alt="오른쪽 카메라 영상에서 검출한 상자 윤곽선" loading="lazy" width="729" height="495">
-          </div>
-          <figcaption class="cap"><span class="tag real">실물</span>왼쪽·오른쪽 카메라에서 찾은 윤곽선(노랑, Canny).</figcaption>
-        </figure>
-        <figure style="margin-top:24px">
-          <img src="assets/stereo-match.jpg" alt="좌우 카메라 영상에서 같은 상자의 특징점을 초록 선으로 이은 그림" loading="lazy" width="1106" height="370">
-          <figcaption class="cap"><span class="tag real">실물</span>두 영상에서 상자의 같은 점끼리 이은 결과(초록 선).</figcaption>
-        </figure>
-      </div>
-    </div>
-
-    <div class="two">
-      <figure>
-        <img src="assets/stereo-pair.jpg" alt="스테레오 카메라 좌우 영상에 ArUco 마커와 상자가 보이는 화면" loading="lazy" width="1070" height="301">
-        <figcaption class="cap"><span class="tag real">실물</span>마커 삼각측량으로 좌표계를 맞추던 초기 화면.</figcaption>
-      </figure>
-      <div class="prose">
-        <h3>실물 실행에서의 쓰임</h3>
-        <p>이 방식이 이후 강화학습 실물 실행의 관측이 됐습니다. 마지막 반복 검증에서는 마커 없이 윤곽만으로 상자를 추적했습니다. 실행 전에 카메라가 1.5픽셀 이상 틀어졌는지 검사해, 넘으면 팔을 움직이지 않도록 했습니다.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ───────────── 다중 로봇 주행 ───────────── -->
-<section id="amr">
-  <div class="wrap">
-    <div class="head">
-      <div>
-        <p class="when">2026.10 ~ 2026.11 · 개인 실험</p>
-        <h2>여러 이동 로봇의 충돌 회피 주행</h2>
-      </div>
-      <p>공개된 두 방법을 ROS 2에 연결해 시뮬레이션과 실물 이동 로봇에 적용했습니다. 하나는 강화학습 충돌 회피 정책(RL-RVO), 다른 하나는 확산 모델로 여러 로봇의 경로를 함께 계획하는 MMD입니다. 모델은 공개본을 썼고, 제가 한 일은 연결과 적용, 원인 분석입니다.</p>
-    </div>
-
-    <div class="two wide-right">
-      <div class="prose">
-        <h3>정책이 아니라 입력이 문제였습니다</h3>
-        <p>RL-RVO 정책을 Gazebo의 TurtleBot3 8대에 붙였습니다. 바퀴 주행거리로 위치를 주면 9회 중 8대가 모두 도착한 판이 없었고, 로봇별로는 72대 중 36대만 도착했습니다.</p>
-        <p>같은 정책과 같은 속도 제한에서 실제 위치를 입력으로 주자 4회 모두 8대가 도착했습니다. 정책을 다시 학습하기 전에 위치 추정부터 고쳐야 한다는 결론이었습니다. 실제로 시도한 파인튜닝 후보는 3회 중 2회 성공으로 원본(3회 중 3회)보다 나빠 배포하지 않았습니다.</p>
-      </div>
-      <figure>
-        <img src="assets/odom-vs-world.jpg" alt="로봇 여덟 대의 최종 목표 거리. 바퀴 주행거리 입력은 흩어져 있고 실제 위치 입력은 모두 성공 반경 안" loading="lazy" width="1600" height="727">
-        <figcaption class="cap"><span class="tag sim">시뮬</span>로봇별 최종 목표 거리. 주황 점은 바퀴 주행거리 입력, 초록 표시는 실제 위치 입력. 점선이 성공 반경 0.2 m.</figcaption>
-      </figure>
-    </div>
-
-    <div class="two wide-right">
-      <div class="prose">
-        <h3>확산 모델 경로 계획을 실물에</h3>
-        <p>MMD로 8대의 경로를 계획해 충돌 0건을 확인하고(계획 시간 20초), 이 경로를 Nav2에 넘겨 실물 이동 로봇 Pinky를 주행시켰습니다. 기록한 73회 중 30회가 목표에 도착했고 43회는 중단됐습니다.</p>
-        <p>중단 원인은 경로 계획이 아니었습니다. 경로 추종 제어기가 요청한 좌표 변환 시각이 최신 위치 추정보다 28~37 ms 앞서 있었고, 가까운 목표는 도착하지만 긴 목표에서 중단됐습니다. 허용 시간을 늘려 한 번 성공한 것은 해결의 증거로 보지 않았습니다.</p>
-        <p>두 번째 Pinky가 네트워크에서 보이지 않던 문제는 패킷을 떠서 탐색 멀티캐스트가 전달되지 않는 것을 확인하고, 상대 주소를 직접 지정해 해결했습니다.</p>
-      </div>
-      <figure>
-        <img src="assets/rl-vs-mmd.jpg" alt="로봇 여덟 대가 원형으로 자리를 바꾸는 궤적. 왼쪽 MMD, 오른쪽 RL-RVO" loading="lazy" width="1800" height="840">
-        <figcaption class="cap"><span class="tag sim">시뮬</span>TurtleBot3 8대가 맞은편으로 자리를 바꾸는 궤적. 왼쪽이 MMD 경로 추종, 오른쪽이 RL-RVO. 둘 다 8대 도착.</figcaption>
-      </figure>
-    </div>
-
-    <div class="two">
-      <figure>
-        <img src="assets/pinky-dual-plan.jpg" alt="실제 지도 위에 그린 로봇 두 대의 계획 경로" loading="lazy" width="1400" height="840">
-        <figcaption class="cap"><span class="tag real">실물 지도</span>실제로 만든 지도와 측정한 시작 위치에서 MMD가 계획한 Pinky 2대의 경로. 점선이 원본, 실선이 다듬은 경로.</figcaption>
-      </figure>
-      <div class="prose">
-        <h3>두 대 동시 주행은 구현까지</h3>
-        <p>두 로봇의 경로를 한 번에 계획하고, 한 대가 늦으면 둘 다 기준 시각을 멈추는 동기 추종 제어를 만들었습니다. 위치 추정이 튀어도 기준이 흔들리지 않도록 시작 시점의 좌표 정렬을 고정했고, 이 동작은 회귀 시험 4개로 확인했습니다. 실물 두 대에서의 검증은 마치지 못했습니다.</p>
-        <figure>
-          <video controls muted loop playsinline preload="metadata" aria-label="창고 통로에서 이동 로봇 두 대가 마주쳐 양보하고 지나가는 시뮬레이션 영상">
-            <source src="assets/two-amr-isaac.mp4" type="video/mp4">
-          </video>
-          <figcaption class="cap"><span class="tag sim">시뮬</span>그 전에 Isaac Lab에서 만든 창고 주행 환경. 좁은 통로에서 두 대가 양보하고 지나갑니다.</figcaption>
-        </figure>
-      </div>
-    </div>
-
-    <div class="two">
-      <figure>
-        <video controls muted loop playsinline preload="metadata" poster="assets/poster-amr.jpg" aria-label="창고 통로에서 이동 로봇 한 대가 목표 지점까지 주행하는 시뮬레이션 영상">
-          <source src="assets/amr-layout-99.mp4" type="video/mp4">
-        </video>
-        <figcaption class="cap"><span class="tag sim">시뮬</span>굴곡진 창고 통로를 Nova Carter 한 대가 모방학습(BC) 정책으로 주행합니다.</figcaption>
-      </figure>
-      <div class="prose">
-        <h3>창고 로봇 한 대의 주행과 지도 작성</h3>
-        <p>같은 시기에 Isaac Sim 창고에서 이동 로봇 한 대의 주행과 지도 작성도 만들었습니다. 지도는 로봇의 2D LiDAR 스캔과 주행거리를 ROS 2의 slam_toolbox에 넣어 만들었습니다.</p>
-        <figure>
-          <img src="assets/amr1-slam-map-crop.png" alt="LiDAR로 만든 2D 점유 격자 지도. 검은색은 벽과 장애물, 흰색은 빈 공간, 회색은 관측하지 않은 영역" loading="lazy" width="440" height="295">
-          <figcaption class="cap"><span class="tag sim">시뮬</span>저장한 점유 격자 지도(한 칸 5 cm), 2026-10-24. 검은색이 벽과 장애물, 회색은 관측하지 않은 영역.</figcaption>
-        </figure>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ───────────── 통합 프로젝트 ───────────── -->
-<section id="ifp">
-  <div class="wrap">
-    <div class="head">
-      <div>
-        <p class="when">2026.11 ~ 2026.12 · 6인 팀</p>
-        <h2>IFP: 주문부터 출고까지 로봇 6대 통합</h2>
-      </div>
-      <p>고객이 주문하면 로봇팔이 상품을 담고 이동 로봇이 운반하는 팝업스토어 자동화 시스템입니다. ROS 2 관제가 로봇팔 3대와 이동 로봇 3대에 작업을 배정합니다. 저는 로봇팔 강화학습을 맡았습니다.</p>
-    </div>
-
-    <div class="two">
-      <div class="prose">
-        <h3>맡은 일</h3>
-        <ul>
-          <li>누운 상품을 세우는 정책 학습과 실물 검증 (위 상자 세우기)</li>
-          <li>세우기 → 집기 → 이동 로봇 위 바구니에 넣기를 한 동작으로 연결</li>
-          <li>이 동작을 관제가 부를 수 있는 팀 ROS 2 노드로 감싸기</li>
-        </ul>
-        <p>PC가 비전과 정책 계산을 하고, 로봇의 Raspberry Pi는 카메라 영상 송출과 관절 명령 실행만 맡는 구조입니다. 무선 지연이 0.5초를 넘으면 멈추고, 서보가 40 °C에 닿으면 쉬게 하는 안전 규칙을 넣었습니다.</p>
-      </div>
-      <figure>
-        <video controls muted loop playsinline preload="metadata" poster="assets/poster-random.jpg" aria-label="임의 위치에 놓인 마커 상자를 로봇팔이 밀어 세우는 영상">
-          <source src="assets/random-pose.mp4" type="video/mp4">
-        </video>
-        <figcaption class="cap"><span class="tag real">실물</span>임의 위치에 놓은 상자를 25걸음 만에 세운 실행(마지막 기울기 88.6°). 같은 날 6곳 중 성공한 2곳 가운데 하나입니다.</figcaption>
-      </figure>
-    </div>
-  </div>
-</section>
-
-<!-- ───────────── 이력 ───────────── -->
-<section id="about">
-  <div class="wrap">
-    <div class="head">
-      <div>
-        <p class="when">이력</p>
-        <h2>강화학습을 네트워크에서 로봇으로</h2>
-      </div>
-      <p>석사 과정에서 강화학습으로 TCP 전송량을 조절하는 연구를 했고, 지금은 같은 방법을 실제 로봇에 연결하는 일을 하고 있습니다.</p>
-    </div>
-    <div class="cv">
-      <dl>
-        <dt>석사 · 인공지능학과</dt>
-        <dd>국립한밭대학교<small>Pacemaker-CC: 가용 전송 속도를 추정하고, 그 속도를 기준으로 보상을 정규화해 DQN으로 전송량을 조절</small></dd>
-        <dt>학사 · 컴퓨터공학과</dt>
-        <dd>국립한밭대학교<small>캡스톤: CCTV 영상에서 YOLO로 사람을 탐지하고 LSTM으로 혼잡도 예측</small></dd>
-      </dl>
-      <dl>
-        <dt>위촉연구원 · 7개월</dt>
-        <dd>ETRI 재정경제정책센터<small>비상장기업 소득금액 예측을 위한 데이터 분석과 변수 선택</small></dd>
-        <dt>대회</dt>
-        <dd>LG XForecast Challenge 최종 10위<small>WorldQuant IQC 2026 Global Rank 411</small></dd>
-      </dl>
-    </div>
-  </div>
-</section>
-
-</main>
-
-<footer>
-  <div class="wrap">
-    <span>채희주 · Heeju Chae</span>
-    <span><a href="https://github.com/heejuchae">github.com/heejuchae</a></span>
-  </div>
-</footer>
-
+<header class="top"><div class="wrap"><a class="name" href="#top">Heeju Chea<span>Robot reinforcement learning</span></a><nav aria-label="Sections"><a href="#stand">Box standing</a><a href="#vision">Stereo vision</a><a href="#amr">Mobile robots</a><a href="#ifp">Team project</a><a href="#tcp">TCP research</a><a href="#about">Background</a><span class="lang" role="group" aria-label="Language"><a href="ko/" lang="ko" hreflang="ko">한국어</a><span aria-current="true">English</span></span></nav></div></header>
+<main id="top"><div class="wrap"><div class="hero"><div><h1>From simulation to a real robot arm</h1><p class="lead">I trained a policy in Isaac Sim that <strong>pushes a lying box until it stands upright</strong>, without grasping it, and ran it on a real robot arm without retraining. This page shows how I measured why it first failed on the real robot, and how I fixed the simulation.</p></div>
+<figure><div class="mat"><video controls muted loop playsinline preload="metadata" poster="assets/poster-hero-en.jpg" aria-label="Robot arm pushes a lying box upright, picks it up and places it in the basket on a mobile robot"><source src="assets/stand-pick-place.mp4" type="video/mp4"></video></div><figcaption class="cap"><span class="tag real">Real</span>Push upright (learned policy), then pick up and place in the basket on the mobile robot. Edited at 1.5-4x speed, 28 Dec 2026.</figcaption></figure></div>
+<div class="figs"><div><span class="tag real">Real</span><b>15 / 15</b><span class="t">valid trials at the base box position</span></div><div><span class="tag real">Real</span><b>8 / 10</b><span class="t">trials at other preset poses (shifted by up to 5 cm or rotated by 30°)</span></div><div><span class="tag sim">Sim</span><b>380 / 384</b><span class="t">trials over ±90° rotation and a 5 × 18 cm area</span></div><div><span class="tag sim">Sim</span><b>56x</b><span class="t">faster data collection: 256 GPU environments vs. 1 CPU environment</span></div></div>
+<p class="note">How trials were counted. Base position: 4 runs that stopped for reasons unrelated to the policy were excluded, and 3 runs that ended in a safety stop were confirmed as standing from video. Other poses: the 2 failures were a lost camera view and a joint-command limit; 5 of the 8 successes were confirmed from the final camera image after tracking was lost.</p></div><section id="stand" class="first"><div class="wrap"><div class="head"><div><p class="when">Nov - Dec 2026 | Individual work within a team project</p><h2>Standing up a box with reinforcement learning</h2></div><p>A 6-axis JetCobot arm (myCobot 280) pushes a 60 × 80 × 35 mm box to 90° with its gripper fingers. There is no fixed path: a PPO policy chooses each next fingertip motion from the box pose seen by a stereo camera.</p></div><ol class="steps"><li><span class="n">01</span><h3>Check feasibility in simulation</h3><p>Replaying real joint records, the simulated fingertip went 34 mm into the floor. I compared three robot models and corrected the floor height.</p></li><li><span class="n">02</span><h3>Find a way to train</h3><p>I used a backward curriculum: start from an almost standing box, then move the start further back. A stage that collapsed to 0% recovered with a Beta policy and a failure penalty.</p></li><li><span class="n">03</span><h3>Find the sim-to-real gap</h3><p>With the same joint motion, the box tilted to 56.6° in simulation and 76° in reality. I changed finger shape, joint zeros, floor height and friction one at a time.</p></li><li><span class="n">04</span><h3>Transfer and widen the range</h3><p>A policy trained in the corrected simulation worked on the real robot without retraining. I then widened the box positions and angles step by step.</p></li></ol><h3>First, make the simulation match reality</h3><figure style="margin:14px 0 26px"><video controls muted loop playsinline preload="metadata" poster="assets/poster-sim-en.jpg" aria-label="Real robot and simulation standing the box up with the same joint motion"><source src="assets/real-vs-sim.mp4" type="video/mp4"></video><figcaption class="cap"><span class="tag real">Real</span><span class="tag sim">Sim</span>Left: real robot. Right: simulation. The same joint motion stands the box up in both. 1.5x speed.</figcaption></figure><div class="two"><div class="prose"><p>The first policy passed in simulation but failed on the real robot. When I replayed joint motions that had stood the box up in reality, only the simulated box did not stand.</p><p>After the three corrections listed here, a policy trained for 8.3 hours first succeeded on the real robot on 19 December.</p></div><div class="prose"><ul><li>The finger collision shape was wrong, so I replaced it with measured dimensions.</li><li>The joint 6 conversion had a 39° error. After recalibrating the joint zeros, the fingertip error fell from up to 11 mm to below 3 mm.</li><li>Lowering friction from 0.5 to 0.3 made the box stand, and it passed 60° at 18.39 s (18.53 s in reality). The value 0.3 was fitted to match the result, not measured.</li></ul></div></div><div class="two"><figure><div class="pair"><img src="assets/gripper-stock.jpg" alt="Stock JetCobot gripper model with wide, hollow fingertips" loading="lazy"><img src="assets/gripper-after.jpg" alt="Corrected gripper model with narrow fingertips of measured size" loading="lazy"></div><figcaption class="cap"><span class="tag sim">Sim</span>Left: stock JetCobot gripper. Right: current model with corrected fingertips. Same view and joint angles. Yellow marks the fingertips that touch the box; the right image shows the collision shape.</figcaption></figure><div class="prose"><h3>Fingertips with real dimensions</h3><p>The fingertips in the stock model did not match the real ones. I measured the real fingers and replaced the contact part with a 10 × 14 × 25 mm block.</p><p>I also found that the gripper was mounted 180° the wrong way in the training simulation. The collision shape mattered more than the visible shape.</p></div></div><div class="prose"><h3>Widening the range by finding weak regions</h3><p>Success dropped when I widened the box positions and angles. I divided 384 test trials into 36 regions by angle and distance, and trained more often in the weak ones.</p></div><div class="tbl"><table><thead><tr><th>Problem</th><th>Cause</th><th>Fix</th><th>Result (simulation)</th></tr></thead><tbody>
+<tr><td>Box climbed onto the ruler</td><td>Ruler shape differed from the real one</td><td>Corrected its length and collision shape</td><td class="num">7 → 16 of 16</td></tr>
+<tr><td>Only certain angles failed</td><td>All angles were practiced equally</td><td>Practiced low-success angles more often</td><td class="num">82.8%</td></tr>
+<tr><td>Almost always failed at −90° to −60°</td><td>The same box turned by 180° was observed as a different state</td><td>Transformed the observation so both look the same</td><td>Solved in this range</td></tr>
+<tr><td>Weak on distant boxes</td><td>Regions were split by angle, not distance</td><td>Focused training on 36 angle × distance regions</td><td class="num">99.5%</td></tr>
+<tr><td>A few regions stayed near 90%</td><td>Observation jumped when the box crossed a boundary</td><td>Trained further with two strong models as teachers</td><td class="num">99.0% overall; weak regions 90.6 → 95.1%</td></tr></tbody></table></div><div class="two"><figure><video controls muted loop playsinline preload="metadata" poster="assets/poster-rep.jpg" aria-label="Robot arm standing up a box without markers"><source src="assets/markerless-rep.mp4" type="video/mp4"></video><figcaption class="cap"><span class="tag real">Real</span>A run without markers on the box: standing after 13 steps, final tilt 93.4°.</figcaption></figure><div class="prose"><h3>Repeated tests of the final policy</h3><p>I repeated the final policy 15 times at the base position without retraining. Each run took 10-14 steps, and I laid the box down again each time. In runs 13-15 the robot also picked up the standing box and placed it on the mobile robot.</p></div></div><div class="limits"><h3>What does not work yet</h3><ul><li><span class="tag real">Real</span>In a later test with random positions and large rotations, using markers on the box, only 2 of 6 trials succeeded. Three did not finish within 35 steps and one lost the box from view. The base position also failed in that session, so the cause is still open.</li><li><span class="tag real">Real</span>At +30° rotation the camera could not find the unmarked box, so this pose could not be tested.</li><li><span class="tag sim">Sim</span>Replaying a real run with a distant box, the simulated box stayed below 39° in all nine settings. The simulation still pushes the box less than reality.</li><li><span class="tag real">Real</span>The servos ignore command changes of about 0.1°, because their proportional control cannot overcome static friction. My compensation was tested only without contact.</li></ul></div></div></section><section id="vision"><div class="wrap"><div class="head"><div><p class="when">Nov 2026 | Individual work</p><h2>Estimating the box pose with a stereo camera</h2></div><p>Two cameras provide the box position and tilt for the policy. After checkerboard calibration, a 3D box model is fitted to the edges in the left and right images.</p></div><div class="two wide-right"><div class="prose"><h3>Fixing lost edges</h3><p>Only 59 of 100 recorded frames passed the geometry check. In the failed frames, the true box edge in the right image lay 17-41 pixels outside the search area and was discarded. The cause was the rough box mask, not the coordinate transform.</p><p>I fixed only the mask, kept the pass criteria, and evaluated the same 100 frames again.</p><ul><li>Frames passing the check: 59 → 90</li><li>Mean edge error: 3.78 → 2.47 pixels</li><li>Mean floor-contact error: 2.49 → 2.06 mm</li><li>No frame that passed before failed afterwards</li></ul><p>The pass rate treats poses that differ by 180° as the same. It does not measure absolute accuracy.</p></div><div><figure><div class="pair"><img src="assets/canny-left.jpg" alt="Box edges in the left camera image" loading="lazy"><img src="assets/canny-right.jpg" alt="Box edges in the right camera image" loading="lazy"></div><figcaption class="cap"><span class="tag real">Real</span>Edges found in the left and right cameras (yellow, Canny).</figcaption></figure><figure style="margin-top:20px"><img src="assets/stereo-match.jpg" alt="Green lines joining the same box points in both images" loading="lazy"><figcaption class="cap"><span class="tag real">Real</span>Matching points on the box in both images (green lines).</figcaption></figure></div></div><div class="two"><figure><img src="assets/stereo-pair.jpg" alt="Left and right images with ArUco markers and boxes" loading="lazy"><figcaption class="cap"><span class="tag real">Real</span>Early setup: aligning the coordinate frames with markers.</figcaption></figure><div class="prose"><h3>Use on the real robot</h3><p>This method became the observation for the real-robot policy. The final tests tracked the box from its edges alone, without markers on it. Before each run, the system checks whether the camera has shifted by more than 1.5 pixels and, if so, does not move the arm.</p></div></div></div></section><section id="amr"><div class="wrap"><div class="head"><div><p class="when">Oct - Nov 2026 | Individual experiments</p><h2>Collision avoidance for multiple mobile robots</h2></div><p>I connected two published methods to ROS 2: RL-RVO, an RL collision-avoidance policy, and MMD, a diffusion-based planner for several robots. I used the released models; my work was integration, deployment and failure analysis.</p></div><div class="two wide-right"><div class="prose"><h3>The input was the problem, not the policy</h3><p>I ran RL-RVO on eight TurtleBot3 robots in Gazebo. With wheel odometry as the position input, no run out of 9 brought all eight robots to their goals, and only 36 of 72 individual robots arrived.</p><p>With the same policy and speed limits but true positions as input, all eight arrived in 4 of 4 runs. This showed that localization had to be fixed before retraining. A fine-tuned version did worse than the original (2 of 3 vs. 3 of 3 runs), so I did not use it.</p></div><figure><img src="assets/odom-vs-world.jpg" alt="Final goal distance of eight robots for two position inputs" loading="lazy"><figcaption class="cap"><span class="tag sim">Sim</span>Final distance to goal per robot. Orange: wheel odometry. Green: true position. Dashed line: 0.2 m success radius.</figcaption></figure></div><div class="two wide-right"><div class="prose"><h3>Diffusion-based paths on real robots</h3><p>MMD planned collision-free paths for eight robots in 20 s. I passed planned paths to Nav2 and drove a real Pinky robot: 30 of 73 recorded runs reached the goal and 43 were aborted.</p><p>The planner was not the cause. The path controller requested coordinate transforms 28-37 ms newer than the latest localization. Near goals succeeded, but far goals were aborted. This problem is not yet solved.</p></div><figure><img src="assets/rl-vs-mmd.jpg" alt="Paths of eight robots swapping places with MMD and RL-RVO" loading="lazy"><figcaption class="cap"><span class="tag sim">Sim</span>Eight TurtleBot3 robots swapping places. Left: MMD path following. Right: RL-RVO. All eight arrived in both.</figcaption></figure></div><div class="two"><figure><img src="assets/pinky-dual-plan.jpg" alt="Planned paths of two robots on a real map" loading="lazy"><figcaption class="cap"><span class="tag real">Real map</span>MMD paths for two Pinky robots on a map of the real space. Dashed: original. Solid: smoothed.</figcaption></figure><div class="prose"><h3>Two robots at once: implemented, not yet verified</h3><p>I built a synchronized path follower: if one robot falls behind, both pause their reference time. It passed four regression tests, but I did not complete validation on two real robots.</p><figure><video controls muted loop playsinline preload="metadata" poster="assets/poster-two.jpg" aria-label="Two mobile robots giving way in a simulated warehouse aisle"><source src="assets/two-amr-isaac.mp4" type="video/mp4"></video><figcaption class="cap"><span class="tag sim">Sim</span>An earlier warehouse environment in Isaac Lab. Two robots give way in a narrow aisle.</figcaption></figure></div></div><div class="two"><figure><video controls muted loop playsinline preload="metadata" poster="assets/poster-amr.jpg" aria-label="One mobile robot driving to its goal in a simulated warehouse"><source src="assets/amr-layout-99.mp4" type="video/mp4"></video><figcaption class="cap"><span class="tag sim">Sim</span>A Nova Carter robot driving through a winding warehouse aisle with an imitation learning (BC) policy.</figcaption></figure><div class="prose"><h3>One warehouse robot: driving and mapping</h3><p>In the same period I also set up driving and mapping for one mobile robot in an Isaac Sim warehouse. The map was made by passing 2D LiDAR scans and odometry to slam_toolbox in ROS 2.</p><figure><img src="assets/amr1-slam-map-crop.png" alt="2D occupancy grid map made with LiDAR" loading="lazy"><figcaption class="cap"><span class="tag sim">Sim</span>Saved occupancy grid map (5 cm per cell), 24 Oct 2026. Black: walls and obstacles. Gray: not observed.</figcaption></figure></div></div></div></section><section id="ifp"><div class="wrap"><div class="head"><div><p class="when">Nov - Dec 2026 | Team of six</p><h2>IFP: six robots from order to delivery</h2></div><p>IFP (Intelligent Flying Pod) is an automated pop-up store. When a customer orders, robot arms pack the product and mobile robots carry it. A ROS 2 fleet manager assigns tasks to three arms and three mobile robots. Code: <a href="https://github.com/addinedu-roscamp-16th/roscamp-repo-2">team repository</a>.</p></div><div class="two"><div class="prose"><h3>My part</h3><ul><li>Trained and tested the policy that stands products upright</li><li>Joined push, pick and place into one sequence</li><li>Wrapped the sequence in a ROS 2 node that the fleet manager can call</li><li>Contributed to marker-based docking for the mobile robot</li></ul><p>A PC runs vision and the policy, while the robot's Raspberry Pi only streams video and executes joint commands. The arm stops if the wireless delay exceeds 0.5 s and rests if a servo reaches 40 °C.</p></div><figure><video controls muted loop playsinline preload="metadata" poster="assets/poster-random.jpg" aria-label="Robot arm standing up a marked box at a random position"><source src="assets/random-pose.mp4" type="video/mp4"></video><figcaption class="cap"><span class="tag real">Real</span>A box at a random position, standing after 25 steps (final tilt 88.6°). One of the 2 successes in the 6-trial random test.</figcaption></figure></div></div></section><section id="tcp"><div class="wrap"><div class="head"><div><p class="when">Aug 2024 - Dec 2025 | Master's research, first author</p><h2>Pacemaker-CC: RL for TCP congestion control</h2></div><p>A DQN controller that decides how fast a sender transmits data. Published in IEEE Access (2026), DOI: <a href="https://doi.org/10.1109/ACCESS.2026.3675371">10.1109/ACCESS.2026.3675371</a>.</p></div><div class="two"><div class="prose"><h3>Problem and idea</h3><p>With raw throughput as the reward, the reward size depends on the network's capacity, and learning becomes unstable. Pacemaker-CC divides throughput by an adaptive estimate of the available capacity, both in training and at run time.</p></div><div class="prose"><h3>Results in ns-3 simulation</h3><ul><li>Average link utilization: 0.624 → 0.815</li><li>95th-percentile RTT inflation: 52.6% → 37.5%</li></ul><p>Compared with an Aurora-style baseline that uses raw throughput. The evaluation focused mainly on single-flow scenarios.</p></div></div></div></section><section id="about"><div class="wrap"><div class="head"><div><p class="when">Background</p><h2>Reinforcement learning, from networks to robots</h2></div><p>In my master's research I used reinforcement learning to control TCP sending rates. I now apply the same approach to real robots.</p></div><div class="cv"><dl><dt>M.S. | Artificial Intelligence</dt><dd>Hanbat National University<small>Pacemaker-CC: reward normalization for RL-based congestion control</small></dd><dt>B.S. | Computer Engineering</dt><dd>Hanbat National University<small>Capstone: detecting people in CCTV video with YOLO and predicting congestion with an LSTM</small></dd></dl><dl><dt>Contract Researcher | Feb - Aug 2025</dt><dd>ETRI<small>Data analysis and feature selection for predicting the income of unlisted companies</small></dd><dt>Competitions</dt><dd>XForecast Challenge @ KDD 2026, final rank 10th<small>WorldQuant IQC 2026, global rank 411</small></dd></dl></div></div></section></main>
+<footer><div class="wrap"><span>Heeju Chea (published as Heeju Chae)</span><span><a href="https://github.com/heejuchae">github.com/heejuchae</a></span></div></footer>
 </body>
 </html>

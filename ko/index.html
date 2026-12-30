@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>채희주 로봇 강화학습 포트폴리오</title>
+<meta name="description" content="시뮬레이션에서 학습한 정책을 실물 로봇팔과 이동 로봇에 옮긴 기록">
+<link rel="alternate" hreflang="ko" href="https://heejuchae.github.io/ko/">
+<link rel="alternate" hreflang="en" href="https://heejuchae.github.io/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* 배치: 좁은 본문 단(읽기 폭) + 넓은 그림 단. 모든 수치와 그림에 실물(파랑)·시뮬(주황) 꼬리표를 붙인다. */
+:root{
+  --bg:#f2f3f1; --surface:#ffffff; --ink:#15191d; --muted:#5d666e; --line:#d5d9d6;
+  --real:#1857c4; --real-soft:#e3ecfb; --sim:#b4530a; --sim-soft:#fbeadb; --tape:#c9a43a;
+  --display:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#101315; --surface:#181c1f; --ink:#e9ecea; --muted:#9aa4ab; --line:#2c3338;
+    --real:#7fb0ff; --real-soft:#17263f; --sim:#f0a45c; --sim-soft:#38230f; --tape:#d6b450;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#101315; --surface:#181c1f; --ink:#e9ecea; --muted:#9aa4ab; --line:#2c3338;
+  --real:#7fb0ff; --real-soft:#17263f; --sim:#f0a45c; --sim-soft:#38230f; --tape:#d6b450;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.75;word-break:keep-all;overflow-wrap:anywhere}
+a{color:inherit}
+a:focus-visible,video:focus-visible{outline:2px solid var(--real);outline-offset:3px}
+img,video{max-width:100%;height:auto;display:block}
+.wrap{width:min(1120px,100% - 40px);margin-inline:auto}
+.mono{font-family:var(--mono);font-size:.78rem;letter-spacing:.02em}
+
+/* 머리 */
+.top{border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center;justify-content:space-between;padding-block:16px}
+.name{font-weight:700;text-decoration:none}
+.name span{color:var(--muted);font-weight:400;margin-left:10px}
+.top nav{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:.9rem}
+.top nav a{text-decoration:none;color:var(--muted)}
+.top nav a:hover{color:var(--ink)}
+
+/* 첫 화면 */
+.hero{padding-block:56px 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:44px;align-items:center}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(2rem,4.4vw,3.2rem);line-height:1.22;letter-spacing:-.03em;margin:0 0 20px;text-wrap:balance}
+.lead{color:var(--muted);max-width:34em;margin:0}
+.lead strong{color:var(--ink);font-weight:600}
+.mat{background:#111;border:6px solid var(--tape);padding:0}
+.mat video{width:100%}
+.cap{font-size:.86rem;color:var(--muted);margin:10px 0 0;line-height:1.6}
+
+/* 꼬리표 */
+.tag{display:inline-block;font-family:var(--mono);font-size:.72rem;font-weight:500;padding:1px 7px;border-radius:3px;margin-right:6px;vertical-align:.08em;white-space:nowrap}
+.tag.real{background:var(--real-soft);color:var(--real)}
+.tag.sim{background:var(--sim-soft);color:var(--sim)}
+
+/* 숫자 줄 */
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-block:1px solid var(--line);margin-bottom:8px}
+.figs div{padding:22px 20px 20px;border-left:1px solid var(--line)}
+.figs div:first-child{border-left:0;padding-left:0}
+.figs b{display:block;font-family:var(--mono);font-weight:500;font-size:clamp(1.5rem,3vw,2.1rem);line-height:1.2;font-variant-numeric:tabular-nums;margin:8px 0 4px}
+.figs span.t{display:block;font-size:.86rem;color:var(--muted);line-height:1.55}
+.note{font-size:.84rem;color:var(--muted);margin:0 0 8px}
+
+/* 구역 */
+section{padding-block:64px;border-top:1px solid var(--line)}
+section.first{border-top:0}
+.head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:20px 44px;margin-bottom:36px;align-items:end}
+.when{font-family:var(--mono);font-size:.8rem;color:var(--muted);margin:0 0 10px}
+h2{font-family:var(--display);font-weight:700;font-size:clamp(1.55rem,3vw,2.15rem);line-height:1.28;letter-spacing:-.025em;margin:0;text-wrap:balance}
+.head p{margin:0;color:var(--muted);max-width:38em}
+h3{font-family:var(--display);font-weight:600;font-size:1.15rem;line-height:1.45;margin:0 0 10px;text-wrap:balance}
+.prose{max-width:38em}
+.prose p{margin:0 0 14px}
+.prose ul{margin:0 0 14px;padding-left:1.15em}
+.prose li{margin-bottom:6px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px 44px;align-items:start;margin-bottom:48px}
+.two.wide-right{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}
+.two:last-child{margin-bottom:0}
+figure{margin:0}
+figure img,figure video{width:100%;border:1px solid var(--line);background:#fff}
+figure video{background:#111}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* 단계 */
+.steps{list-style:none;margin:0 0 48px;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border:1px solid var(--line);background:var(--surface)}
+.steps li{padding:20px 20px 22px;border-left:1px solid var(--line)}
+.steps li:first-child{border-left:0}
+.steps .n{font-family:var(--mono);font-size:.78rem;color:var(--muted)}
+.steps h3{font-size:1.02rem;margin:6px 0 8px}
+.steps p{margin:0;font-size:.9rem;color:var(--muted);line-height:1.65}
+
+/* 표 */
+.tbl{overflow-x:auto;margin-bottom:48px}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:.92rem;background:var(--surface);border:1px solid var(--line)}
+th,td{text-align:left;vertical-align:top;padding:11px 16px;border-bottom:1px solid var(--line);line-height:1.6}
+th{font-weight:600;font-size:.82rem;color:var(--muted)}
+tr:last-child td{border-bottom:0}
+td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* 한계 상자 */
+.limits{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--tape);padding:22px 26px}
+.limits h3{margin-bottom:8px}
+.limits ul{margin:0;padding-left:1.15em;max-width:46em}
+.limits li{margin-bottom:6px}
+
+/* 이력 */
+.cv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 44px}
+.cv dl{margin:0}
+.cv dt{font-family:var(--mono);font-size:.78rem;color:var(--muted);margin-top:18px}
+.cv dd{margin:2px 0 0}
+.cv dd small{display:block;color:var(--muted);font-size:.88rem;line-height:1.6}
+
+footer{border-top:1px solid var(--line);padding-block:36px 56px;color:var(--muted);font-size:.9rem}
+footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-between}
+
+@media (max-width:860px){
+  .hero,.head,.two,.two.wide-right,.cv{grid-template-columns:minmax(0,1fr)}
+  .hero{padding-block:36px 28px;gap:28px}
+  .figs{grid-template-columns:1fr 1fr}
+  .figs div{padding-left:0;border-left:0;border-top:1px solid var(--line)}
+  .figs div:nth-child(-n+2){border-top:0}
+  .figs div:nth-child(even){padding-left:18px;border-left:1px solid var(--line)}
+  .steps{grid-template-columns:1fr 1fr}
+  .steps li:nth-child(3){border-left:0}
+  .steps li:nth-child(n+3){border-top:1px solid var(--line)}
+  section{padding-block:44px}
+}
+@media (max-width:460px){
+  body{font-size:16px}
+  .steps{grid-template-columns:1fr}
+  .steps li{border-left:0;border-top:1px solid var(--line)}
+  .steps li:first-child{border-top:0}
+  .pair{grid-template-columns:1fr}
+}
+.lang{display:inline-flex;border:1px solid var(--line);border-radius:4px;overflow:hidden;font-size:.84rem}
+.top nav .lang a,.top nav .lang span{padding:2px 10px}
+.lang span{background:var(--ink);color:var(--bg)}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="name" href="#top">채희주<span>로봇 강화학습</span></a>
+    <nav aria-label="구역">
+      <a href="#stand">상자 세우기</a>
+      <a href="#vision">스테레오 비전</a>
+      <a href="#amr">다중 로봇 주행</a>
+      <a href="#ifp">통합 프로젝트</a>
+      <a href="#tcp">TCP 연구</a>
+      <a href="#about">이력</a>
+      <span class="lang" role="group" aria-label="언어"><span aria-current="true">한국어</span><a href="../" lang="en" hreflang="en">English</a></span>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+<div class="wrap">
+  <div class="hero">
+    <div>
+      <h1>시뮬레이션에서 배운 정책을 실물 로봇에서 돌립니다</h1>
+      <p class="lead">누운 상자를 집지 않고 <strong>밀어서 세우는 동작</strong>을 Isaac Sim에서 강화학습으로 학습하고, 재학습 없이 실물 로봇팔에 옮겼습니다. 실물에서 실패한 원인을 측정으로 찾아 시뮬레이션을 고친 과정을 기록했습니다.</p>
+    </div>
+    <figure>
+      <div class="mat">
+        <video controls muted loop playsinline preload="metadata" poster="../assets/poster-hero.jpg" aria-label="로봇팔이 누운 상자를 밀어 세우고 집어서 이동 로봇 위 바구니에 넣는 영상">
+          <source src="../assets/stand-pick-place.mp4" type="video/mp4">
+        </video>
+      </div>
+      <figcaption class="cap"><span class="tag real">실물</span>밀어 세우기(학습한 정책) → 집기 → 이동 로봇 위 바구니에 넣기. 구간별로 1.5~4배속 편집, 2026-12-28.</figcaption>
+    </figure>
+  </div>
+
+  <div class="figs">
+    <div><span class="tag real">실물</span><b>15 / 15</b><span class="t">기본 위치에서 유효한 시험 15회 모두 세움</span></div>
+    <div><span class="tag real">실물</span><b>8 / 10</b><span class="t">미리 정한 다른 위치 (최대 5 cm 이동 또는 30° 회전)</span></div>
+    <div><span class="tag sim">시뮬</span><b>380 / 384</b><span class="t">각도 ±90°, 앞뒤 5 cm, 좌우 18 cm 범위 검증</span></div>
+    <div><span class="tag sim">시뮬</span><b>56배</b><span class="t">CPU 환경 1개에서 GPU 환경 256개로 옮긴 속도</span></div>
+  </div>
+  <p class="note">집계 기준. 기본 위치: 정책과 무관하게 멈춘 4회는 뺐고, 안전 정지로 끝난 3회는 영상에서 상자가 선 것을 확인했습니다. 다른 위치: 실패 2회는 카메라가 상자를 놓친 것과 관절 명령이 한도를 넘은 것이고, 성공 8회 중 5회는 인식이 끊긴 뒤 마지막 화면으로 확인했습니다.</p>
+</div>
+
+<!-- ───────────── 상자 세우기 ───────────── -->
+<section id="stand" class="first">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <p class="when">2026.11 ~ 2026.12 · 개인 담당</p>
+        <h2>강화학습 기반 상자 세우기</h2>
+      </div>
+      <p>6축 로봇팔 JetCobot(myCobot 280)이 60 × 80 × 35 mm 상자를 그리퍼 손가락으로 밀어 90°로 세웁니다. 정해진 경로 없이, 스테레오 카메라로 본 상자 자세에 따라 PPO 정책이 다음 손끝 움직임을 정합니다.</p>
+    </div>
+
+    <ol class="steps">
+      <li><span class="n">01</span><h3>시뮬에서 가능한지 확인</h3><p>실물 관절 기록을 시뮬에 넣자 손끝이 바닥을 34 mm 뚫었습니다. 로봇 모델 3종을 비교하고 바닥 높이를 맞춘 뒤 상자가 서는 것을 재현했습니다.</p></li>
+      <li><span class="n">02</span><h3>학습 방법 찾기</h3><p>거의 선 상태에서 시작해 거꾸로 넓히는 커리큘럼을 썼습니다. 성공률이 0 %로 무너진 단계는 Beta 정책과 실패 벌점으로 회복했습니다.</p></li>
+      <li><span class="n">03</span><h3>실물과 차이 찾기</h3><p>같은 관절 궤적에서 시뮬 상자는 56.6°, 실물은 76°까지 기울었습니다. 손가락 충돌면, 관절 영점, 바닥 높이, 마찰을 하나씩 바꿔 원인을 갈랐습니다.</p></li>
+      <li><span class="n">04</span><h3>실물 적용과 범위 확대</h3><p>맞춘 시뮬에서 다시 학습한 정책이 재학습 없이 실물에서 성공했습니다. 이후 상자 위치와 각도 범위를 단계별로 넓혔습니다.</p></li>
+    </ol>
+
+    <h3>시뮬이 실물과 같은지가 먼저였습니다</h3>
+<figure style="margin:14px 0 26px">
+        <video controls muted loop playsinline preload="metadata" poster="../assets/poster-sim.jpg" aria-label="실물 로봇과 시뮬레이션이 왼쪽이 실물, 오른쪽이 시뮬. 같은 관절 움직임으로 상자를 세우는 비교 영상">
+          <source src="../assets/real-vs-sim.mp4" type="video/mp4">
+        </video>
+        <figcaption class="cap"><span class="tag real">실물</span><span class="tag sim">시뮬</span>왼쪽이 실물, 오른쪽이 시뮬. 같은 관절 움직임으로 양쪽 모두 상자가 섭니다. 1.5배속.</figcaption>
+      </figure>
+    <div class="two"><div class="prose"><p>처음 학습한 정책은 시뮬에서는 통과했지만 실물에서는 상자를 세우지 못했습니다. 실물이 상자를 세운 관절 기록을 시뮬에서 그대로 재생해 보니, 시뮬의 상자만 서지 않았습니다.</p><p>이 값을 넣은 환경에서 8.3시간 학습한 정책이 12월 19일 실물에서 처음 성공했습니다.</p></div><div class="prose"><ul>
+          <li>손가락 충돌면이 실제 모양과 달라 실측 치수로 교체했습니다.</li>
+          <li>6번 관절 변환에 39° 오류가 있었고, 영점을 다시 맞춰 손끝 오차를 최대 11 mm에서 3 mm 아래로 줄였습니다.</li>
+          <li>마찰을 0.5에서 0.3으로 낮추자 상자가 섰고, 60°를 넘는 시각도 18.39초로 실물(18.53초)과 비슷해졌습니다. 0.3은 잰 값이 아니라 결과가 맞는 유효값입니다.</li>
+        </ul></div></div>
+
+    <div class="two">
+      <figure>
+        <div class="pair">
+          <img src="../assets/gripper-stock.jpg" alt="JetCobot 기본 그리퍼 모델. 손끝이 넓고 속이 파인 모양" loading="lazy" width="640" height="730">
+          <img src="../assets/gripper-after.jpg" alt="수정한 시뮬레이션 그리퍼. 손끝이 실측 치수의 좁은 기둥" loading="lazy" width="640" height="730">
+        </div>
+        <figcaption class="cap"><span class="tag sim">시뮬</span>왼쪽이 JetCobot 기본 그리퍼, 오른쪽이 손끝을 바꾼 현재 모델. 같은 방향, 같은 관절각입니다. 노란 부분이 상자에 닿는 손끝이고, 오른쪽은 충돌 계산에 쓰는 모양을 표시했습니다.</figcaption>
+      </figure>
+      <div class="prose">
+        <h3>손끝을 실제 치수로 바꿨습니다</h3>
+        <p>기본 모델의 손끝은 실제 손가락과 모양이 달랐습니다. 실제 손가락을 재서 상자와 부딪히는 면을 10 × 14 × 25 mm 기둥으로 바꿨습니다.</p>
+        <p>학습용 시뮬에서 그리퍼가 손목에 180° 돌아간 채 달려 있던 것도 이때 찾아 바로잡았습니다. 눈에 보이는 모양보다 충돌 모양이 결과를 바꿨습니다.</p>
+      </div>
+    </div>
+
+    <div class="prose">
+      <h3>범위는 못하는 곳을 찾아 넓혔습니다</h3>
+      <p>상자를 놓는 위치와 각도를 넓히자 성공률이 떨어졌습니다. 검증 384판을 각도와 거리 36칸으로 나눠 약한 칸을 찾고, 그 칸을 더 자주 연습시켰습니다.</p>
+    </div>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>막힌 것</th><th>원인</th><th>고친 방법</th><th>결과 (시뮬 384판)</th></tr></thead>
+        <tbody>
+          <tr><td>상자가 자 위로 올라탐</td><td>시뮬의 자 모양이 실물과 다름</td><td>길이와 충돌 모양 수정</td><td class="num">16판 중 7 → 16</td></tr>
+          <tr><td>특정 각도만 실패</td><td>모든 각도를 고르게 연습</td><td>성공률이 낮은 각도를 더 자주</td><td class="num">82.8 %</td></tr>
+          <tr><td>−90 ~ −60°는 거의 실패</td><td>180° 돌아간 같은 상자를 다르게 관측</td><td>같은 상태로 보이도록 관측 변환</td><td>해당 구간 해결</td></tr>
+          <tr><td>먼 상자가 약함</td><td>각도만 나누고 거리는 안 나눔</td><td>각도 × 거리 36칸으로 집중 학습</td><td class="num">99.5 %</td></tr>
+          <tr><td>몇 칸이 90 %에 머묾</td><td>밀다가 경계를 넘으면 관측이 급변</td><td>잘하는 두 모델을 교사로 이어 학습</td><td class="num">99.0 %, 약한 칸 90.6 → 95.1 %</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="two">
+      <figure>
+        <video controls muted loop playsinline preload="metadata" poster="../assets/poster-rep.jpg" aria-label="마커 없는 상자를 로봇팔이 밀어 세우는 영상">
+          <source src="../assets/markerless-rep.mp4" type="video/mp4">
+        </video>
+        <figcaption class="cap"><span class="tag real">실물</span>마커 없이 윤곽으로 상자를 인식해 13걸음 만에 세운 실행. 마지막 기울기 93.4°.</figcaption>
+      </figure>
+      <div class="prose">
+        <h3>최종 정책 반복 검증</h3>
+        <p>최종 정책을 재학습 없이 같은 위치에서 15회 반복했습니다. 한 회에 10~14걸음이 걸렸고 회차마다 상자를 다시 눕혔습니다. 11~15회는 바닥 마커를 떼고 실행했고, 13~15회는 세운 상자를 집어 이동 로봇에 넣는 데까지 이어서 성공했습니다.</p>
+      </div>
+    </div>
+
+    <div class="limits">
+      <h3>아직 안 되는 것</h3>
+      <ul>
+        <li><span class="tag real">실물</span>이후 상자에 마커를 붙이고 임의 위치와 큰 회전으로 한 시험에서는 6곳 중 2곳만 세웠습니다. 3곳은 35걸음 안에 세우지 못했고 1곳은 비전이 실패했습니다. 같은 날 기본 위치에서도 실패해 원인은 아직 찾는 중입니다.</li>
+        <li><span class="tag real">실물</span>+30°로 돌린 마커 없는 상자는 카메라가 찾지 못해 시험하지 못했습니다.</li>
+        <li><span class="tag sim">시뮬</span>먼 상자를 세운 실물 궤적을 시뮬에서 재생하면 9가지 조건 모두 39°를 넘지 못했습니다. 시뮬이 여전히 실물보다 상자를 덜 밉니다.</li>
+        <li><span class="tag real">실물</span>서보가 0.1° 수준의 작은 명령 변화에 반응하지 않는 현상을 레지스터 값으로 추적했습니다. 목표값은 서보에 도달했고, 원인은 비례 제어만 쓰는 서보가 정지 마찰을 넘지 못하는 것이었습니다. 보상 로직은 접촉이 없는 조건에서만 검증했습니다.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── 스테레오 비전 ───────────── -->
+<section id="vision">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <p class="when">2026.11 · 개인 담당</p>
+        <h2>스테레오 카메라로 상자 자세 추정</h2>
+      </div>
+      <p>정책의 입력이 되는 상자 위치와 기울기를 카메라 두 대로 구했습니다. 체커보드로 스테레오 보정을 하고, 상자의 3D 직육면체 모델을 좌우 영상의 윤곽선에 맞춰 자세를 계산합니다.</p>
+    </div>
+
+    <div class="two wide-right">
+      <div class="prose">
+        <h3>윤곽이 잘려 나가던 문제</h3>
+        <p>저장한 100프레임 중 59프레임만 기하 검증을 통과했습니다. 실패한 프레임을 보니 오른쪽 영상에서 실제 외곽선이 탐색 영역 밖(17~41픽셀)에 있어 버려지고 있었습니다. 상자 영역을 대략 잡는 마스크가 일부를 놓친 것이 원인이었고, 좌표 변환 오류는 아니었습니다.</p>
+        <p>마스크 복구만 고치고 통과 기준은 그대로 둔 채 같은 100프레임을 다시 평가했습니다.</p>
+        <ul>
+          <li>기하 검증 통과 59 → 90프레임</li>
+          <li>경계 오차 평균 3.78 → 2.47픽셀</li>
+          <li>바닥 접촉 오차 평균 2.49 → 2.06 mm</li>
+          <li>기존에 통과하던 프레임 중 탈락한 것은 없음</li>
+        </ul>
+        <p>통과율은 180° 대칭을 같은 자세로 본 값이고, 절대 정확도를 잰 것은 아닙니다.</p>
+      </div>
+      <div>
+        <figure>
+          <div class="pair">
+            <img src="../assets/canny-left.jpg" alt="왼쪽 카메라 영상에서 검출한 상자 윤곽선" loading="lazy" width="729" height="495">
+            <img src="../assets/canny-right.jpg" alt="오른쪽 카메라 영상에서 검출한 상자 윤곽선" loading="lazy" width="729" height="495">
+          </div>
+          <figcaption class="cap"><span class="tag real">실물</span>왼쪽·오른쪽 카메라에서 찾은 윤곽선(노랑, Canny).</figcaption>
+        </figure>
+        <figure style="margin-top:24px">
+          <img src="../assets/stereo-match.jpg" alt="좌우 카메라 영상에서 같은 상자의 특징점을 초록 선으로 이은 그림" loading="lazy" width="1106" height="370">
+          <figcaption class="cap"><span class="tag real">실물</span>두 영상에서 상자의 같은 점끼리 이은 결과(초록 선).</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <div class="two">
+      <figure>
+        <img src="../assets/stereo-pair.jpg" alt="스테레오 카메라 좌우 영상에 ArUco 마커와 상자가 보이는 화면" loading="lazy" width="1070" height="301">
+        <figcaption class="cap"><span class="tag real">실물</span>마커 삼각측량으로 좌표계를 맞추던 초기 화면.</figcaption>
+      </figure>
+      <div class="prose">
+        <h3>실물 실행에서의 쓰임</h3>
+        <p>이 방식이 이후 강화학습 실물 실행의 관측이 됐습니다. 마지막 반복 검증에서는 마커 없이 윤곽만으로 상자를 추적했습니다. 실행 전에 카메라가 1.5픽셀 이상 틀어졌는지 검사해, 넘으면 팔을 움직이지 않도록 했습니다.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── 다중 로봇 주행 ───────────── -->
+<section id="amr">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <p class="when">2026.10 ~ 2026.11 · 개인 실험</p>
+        <h2>여러 이동 로봇의 충돌 회피 주행</h2>
+      </div>
+      <p>공개된 두 방법을 ROS 2에 연결해 시뮬레이션과 실물 이동 로봇에 적용했습니다. 하나는 강화학습 충돌 회피 정책(RL-RVO), 다른 하나는 확산 모델로 여러 로봇의 경로를 함께 계획하는 MMD입니다. 모델은 공개본을 썼고, 제가 한 일은 연결과 적용, 원인 분석입니다.</p>
+    </div>
+
+    <div class="two wide-right">
+      <div class="prose">
+        <h3>정책이 아니라 입력이 문제였습니다</h3>
+        <p>RL-RVO 정책을 Gazebo의 TurtleBot3 8대에 붙였습니다. 바퀴 주행거리로 위치를 주면 9회 중 8대가 모두 도착한 판이 없었고, 로봇별로는 72대 중 36대만 도착했습니다.</p>
+        <p>같은 정책과 같은 속도 제한에서 실제 위치를 입력으로 주자 4회 모두 8대가 도착했습니다. 정책을 다시 학습하기 전에 위치 추정부터 고쳐야 한다는 결론이었습니다. 실제로 시도한 파인튜닝 후보는 3회 중 2회 성공으로 원본(3회 중 3회)보다 나빠 배포하지 않았습니다.</p>
+      </div>
+      <figure>
+        <img src="../assets/odom-vs-world.jpg" alt="로봇 여덟 대의 최종 목표 거리. 바퀴 주행거리 입력은 흩어져 있고 실제 위치 입력은 모두 성공 반경 안" loading="lazy" width="1600" height="727">
+        <figcaption class="cap"><span class="tag sim">시뮬</span>로봇별 최종 목표 거리. 주황 점은 바퀴 주행거리 입력, 초록 표시는 실제 위치 입력. 점선이 성공 반경 0.2 m.</figcaption>
+      </figure>
+    </div>
+
+    <div class="two wide-right">
+      <div class="prose">
+        <h3>확산 모델 경로 계획을 실물에</h3>
+        <p>MMD로 8대의 경로를 계획해 충돌 0건을 확인하고(계획 시간 20초), 이 경로를 Nav2에 넘겨 실물 이동 로봇 Pinky를 주행시켰습니다. 기록한 73회 중 30회가 목표에 도착했고 43회는 중단됐습니다.</p>
+        <p>중단 원인은 경로 계획이 아니었습니다. 경로 추종 제어기가 요청한 좌표 변환 시각이 최신 위치 추정보다 28~37 ms 앞서 있었고, 가까운 목표는 도착하지만 긴 목표에서 중단됐습니다. 허용 시간을 늘려 한 번 성공한 것은 해결의 증거로 보지 않았습니다.</p>
+        <p>두 번째 Pinky가 네트워크에서 보이지 않던 문제는 패킷을 떠서 탐색 멀티캐스트가 전달되지 않는 것을 확인하고, 상대 주소를 직접 지정해 해결했습니다.</p>
+      </div>
+      <figure>
+        <img src="../assets/rl-vs-mmd.jpg" alt="로봇 여덟 대가 원형으로 자리를 바꾸는 궤적. 왼쪽 MMD, 오른쪽 RL-RVO" loading="lazy" width="1800" height="840">
+        <figcaption class="cap"><span class="tag sim">시뮬</span>TurtleBot3 8대가 맞은편으로 자리를 바꾸는 궤적. 왼쪽이 MMD 경로 추종, 오른쪽이 RL-RVO. 둘 다 8대 도착.</figcaption>
+      </figure>
+    </div>
+
+    <div class="two">
+      <figure>
+        <img src="../assets/pinky-dual-plan.jpg" alt="실제 지도 위에 그린 로봇 두 대의 계획 경로" loading="lazy" width="1400" height="840">
+        <figcaption class="cap"><span class="tag real">실물 지도</span>실제로 만든 지도와 측정한 시작 위치에서 MMD가 계획한 Pinky 2대의 경로. 점선이 원본, 실선이 다듬은 경로.</figcaption>
+      </figure>
+      <div class="prose">
+        <h3>두 대 동시 주행은 구현까지</h3>
+        <p>두 로봇의 경로를 한 번에 계획하고, 한 대가 늦으면 둘 다 기준 시각을 멈추는 동기 추종 제어를 만들었습니다. 위치 추정이 튀어도 기준이 흔들리지 않도록 시작 시점의 좌표 정렬을 고정했고, 이 동작은 회귀 시험 4개로 확인했습니다. 실물 두 대에서의 검증은 마치지 못했습니다.</p>
+        <figure>
+          <video controls muted loop playsinline preload="metadata" aria-label="창고 통로에서 이동 로봇 두 대가 마주쳐 양보하고 지나가는 시뮬레이션 영상">
+            <source src="../assets/two-amr-isaac.mp4" type="video/mp4">
+          </video>
+          <figcaption class="cap"><span class="tag sim">시뮬</span>그 전에 Isaac Lab에서 만든 창고 주행 환경. 좁은 통로에서 두 대가 양보하고 지나갑니다.</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <div class="two">
+      <figure>
+        <video controls muted loop playsinline preload="metadata" poster="../assets/poster-amr.jpg" aria-label="창고 통로에서 이동 로봇 한 대가 목표 지점까지 주행하는 시뮬레이션 영상">
+          <source src="../assets/amr-layout-99.mp4" type="video/mp4">
+        </video>
+        <figcaption class="cap"><span class="tag sim">시뮬</span>굴곡진 창고 통로를 Nova Carter 한 대가 모방학습(BC) 정책으로 주행합니다.</figcaption>
+      </figure>
+      <div class="prose">
+        <h3>창고 로봇 한 대의 주행과 지도 작성</h3>
+        <p>같은 시기에 Isaac Sim 창고에서 이동 로봇 한 대의 주행과 지도 작성도 만들었습니다. 지도는 로봇의 2D LiDAR 스캔과 주행거리를 ROS 2의 slam_toolbox에 넣어 만들었습니다.</p>
+        <figure>
+          <img src="../assets/amr1-slam-map-crop.png" alt="LiDAR로 만든 2D 점유 격자 지도. 검은색은 벽과 장애물, 흰색은 빈 공간, 회색은 관측하지 않은 영역" loading="lazy" width="440" height="295">
+          <figcaption class="cap"><span class="tag sim">시뮬</span>저장한 점유 격자 지도(한 칸 5 cm), 2026-10-24. 검은색이 벽과 장애물, 회색은 관측하지 않은 영역.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── 통합 프로젝트 ───────────── -->
+<section id="ifp">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <p class="when">2026.11 ~ 2026.12 · 6인 팀</p>
+        <h2>IFP: 주문부터 출고까지 로봇 6대 통합</h2>
+      </div>
+      <p>고객이 주문하면 로봇팔이 상품을 담고 이동 로봇이 운반하는 팝업스토어 자동화 시스템입니다. ROS 2 관제가 로봇팔 3대와 이동 로봇 3대에 작업을 배정합니다. 저는 로봇팔 강화학습을 맡았습니다.</p>
+    </div>
+
+    <div class="two">
+      <div class="prose">
+        <h3>맡은 일</h3>
+        <ul>
+          <li>누운 상품을 세우는 정책 학습과 실물 검증 (위 상자 세우기)</li>
+          <li>세우기 → 집기 → 이동 로봇 위 바구니에 넣기를 한 동작으로 연결</li>
+          <li>이 동작을 관제가 부를 수 있는 팀 ROS 2 노드로 감싸기</li>
+        </ul>
+        <p>PC가 비전과 정책 계산을 하고, 로봇의 Raspberry Pi는 카메라 영상 송출과 관절 명령 실행만 맡는 구조입니다. 무선 지연이 0.5초를 넘으면 멈추고, 서보가 40 °C에 닿으면 쉬게 하는 안전 규칙을 넣었습니다.</p>
+      </div>
+      <figure>
+        <video controls muted loop playsinline preload="metadata" poster="../assets/poster-random.jpg" aria-label="임의 위치에 놓인 마커 상자를 로봇팔이 밀어 세우는 영상">
+          <source src="../assets/random-pose.mp4" type="video/mp4">
+        </video>
+        <figcaption class="cap"><span class="tag real">실물</span>임의 위치에 놓은 상자를 25걸음 만에 세운 실행(마지막 기울기 88.6°). 같은 날 6곳 중 성공한 2곳 가운데 하나입니다.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── TCP 연구 ───────────── -->
+<section id="tcp">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <p class="when">2024.08 ~ 2025.12 · 석사 연구, 제1저자</p>
+        <h2>Pacemaker-CC: 강화학습 기반 TCP 혼잡 제어</h2>
+      </div>
+      <p>데이터를 얼마나 빨리 보낼지 정하는 DQN 제어기입니다. IEEE Access(2026)에 게재했습니다. DOI: <a href="https://doi.org/10.1109/ACCESS.2026.3675371">10.1109/ACCESS.2026.3675371</a></p>
+    </div>
+    <div class="two">
+      <div class="prose">
+        <h3>문제와 방법</h3>
+        <p>처리량을 그대로 보상으로 쓰면 네트워크 용량에 따라 보상 크기가 달라져 학습이 불안정해집니다. 처리량을 가용 용량 추정값으로 나눠 보상을 정규화했고, 이 추정값을 학습과 실행 때 모두 갱신합니다.</p>
+      </div>
+      <div class="prose">
+        <h3>ns-3 시뮬레이션 결과</h3>
+        <ul>
+          <li>평균 링크 활용률 0.624 → 0.815</li>
+          <li>95백분위 RTT 증가율 52.6 % → 37.5 %</li>
+        </ul>
+        <p>처리량을 그대로 쓰는 Aurora 방식 기준 모델과 비교한 값입니다. 평가는 주로 단일 흐름 환경에서 했습니다.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── 이력 ───────────── -->
+<section id="about">
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <p class="when">이력</p>
+        <h2>강화학습을 네트워크에서 로봇으로</h2>
+      </div>
+      <p>석사 과정에서 강화학습으로 TCP 전송량을 조절하는 연구를 했고, 지금은 같은 방법을 실제 로봇에 연결하는 일을 하고 있습니다.</p>
+    </div>
+    <div class="cv">
+      <dl>
+        <dt>석사 · 인공지능학과</dt>
+        <dd>국립한밭대학교<small>Pacemaker-CC: 가용 전송 속도를 추정하고, 그 속도를 기준으로 보상을 정규화해 DQN으로 전송량을 조절</small></dd>
+        <dt>학사 · 컴퓨터공학과</dt>
+        <dd>국립한밭대학교<small>캡스톤: CCTV 영상에서 YOLO로 사람을 탐지하고 LSTM으로 혼잡도 예측</small></dd>
+      </dl>
+      <dl>
+        <dt>위촉연구원 · 7개월</dt>
+        <dd>ETRI 재정경제정책센터<small>비상장기업 소득금액 예측을 위한 데이터 분석과 변수 선택</small></dd>
+        <dt>대회</dt>
+        <dd>XForecast Challenge @ KDD 2026 최종 10위<small>WorldQuant IQC 2026 Global Rank 411</small></dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>채희주 · Heeju Chea (논문 표기: Heeju Chae)</span>
+    <span><a href="https://github.com/heejuchae">github.com/heejuchae</a></span>
+  </div>
+</footer>
+
+</body>
+</html>
