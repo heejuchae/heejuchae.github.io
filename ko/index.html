@@ -259,7 +259,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
         <li><span class="tag real">실물</span>+30°로 돌린 마커 없는 상자는 카메라가 찾지 못해 시험하지 못했습니다.</li>
         <li><span class="tag sim">시뮬</span>상자가 멀리 있으면 시뮬이 아직 실물과 다릅니다. 실물에서 상자를 세운 팔 움직임을 시뮬에서 똑같이 따라 해도, 상자가 39°까지만 기울고 서지 않습니다.</li>
         <li><span class="tag real">실물</span>팔에 0.1°처럼 아주 작은 움직임을 시키면 움직이지 않습니다. 모터가 내는 힘이 정지 마찰을 이기지 못하기 때문입니다.</li>
-        <li><span class="tag sim">시뮬</span>상자를 미는 도중 +180°로 바꿔 입력하는 경계 각도를 넘으면, 입력 숫자가 갑자기 튀어 실패할 때가 있습니다. 각도를 cos 2θ와 sin 2θ로 넣어 이 경계를 없애는 것이 다음 과제입니다.</li>
+        <li><span class="tag sim">시뮬</span>상자가 조금만 돌아도 정책에 들어가는 각도가 갑자기 180° 바뀌는 지점이 있어, 그 지점을 지날 때 실패하기도 합니다. 다음에는 각도를 끊김 없이 이어지는 값(cos 2θ, sin 2θ)으로 넣을 계획입니다.</li>
       </ul>
     </div>
     <p class="cap refs"><strong>관련 연구</strong><br><b>[1]</b> W. Zhou, D. Held, "Learning to Grasp the Ungraspable with Emergent Extrinsic Dexterity," CoRL 2022. <a href="https://arxiv.org/abs/2211.01500">arXiv:2211.01500</a><br><b>[2]</b> S.-M. Yang et al., "Learning Extrinsic Dexterity with Parameterized Manipulation Primitives," ICRA 2024. <a href="https://arxiv.org/abs/2310.17785">arXiv:2310.17785</a></p>
