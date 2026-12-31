@@ -372,8 +372,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
         <figcaption class="cap"><span class="tag real">실물 지도</span>실제로 만든 지도와 측정한 시작 위치에서 MMD가 계획한 Pinky 2대의 경로. 점선이 원본, 실선이 다듬은 경로.</figcaption>
       </figure>
       <div class="prose">
-        <h3>두 대 동시 주행은 구현까지</h3>
-        <p>두 로봇의 경로를 한 번에 계획하고, 한 대가 늦으면 둘 다 기준 시각을 멈추는 동기 추종 제어를 만들었습니다. 위치 추정이 튀어도 기준이 흔들리지 않도록 시작 시점의 좌표 정렬을 고정했고, 이 동작은 회귀 시험 4개로 확인했습니다. 실물 두 대에서의 검증은 마치지 못했습니다.</p>
+        <h3>두 대 동시 주행: 실물에서 8번 중 4번 완주</h3>
+        <p>두 로봇의 경로를 한 번에 계획하고, 한 대가 늦으면 둘 다 기준 시각을 멈추는 동기 추종 제어를 만들었습니다. 실물 두 대로는 11월 5일에 처음 성공했고, 11월 6일에는 서로 자리를 바꾸는 주행을 8번 해서 4번 완주했습니다. 실패한 4번 중 2번은 위치 정보가 끊겨 멈췄습니다.</p>
         <figure>
           <video controls muted loop playsinline preload="metadata" aria-label="창고 통로에서 이동 로봇 두 대가 마주쳐 양보하고 지나가는 시뮬레이션 영상">
             <source src="../assets/two-amr-isaac.mp4" type="video/mp4">
