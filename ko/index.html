@@ -144,6 +144,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
   .pair{grid-template-columns:1fr}
 }
 
+.vs{display:grid;gap:18px;margin:12px 0 30px}.vs figure{margin:0}.vs img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;display:block}.vs .cap strong{color:var(--ink)}.v3{grid-template-columns:repeat(3,minmax(0,1fr))}.v2{grid-template-columns:repeat(2,minmax(0,1fr))}@media screen and (max-width:700px){.v3,.v2{grid-template-columns:1fr}}.vw{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:26px;align-items:start;margin:12px 0 0}.vw .vs{margin:0}.vw .key div{display:block;padding:8px 0}@media screen and (max-width:900px){.vw{grid-template-columns:1fr}}
 .prose.fx{max-width:none;margin:0 0 14px}.prose.fx p{max-width:56em;margin:0}.two.fx{margin:0 0 18px;align-items:start}.prose.fx.res{border-top:3px solid var(--ink,#111);padding-top:10px;margin-bottom:34px}.prose.fx.res p{max-width:none}.two.fx h4{margin:0 0 8px;padding-top:10px;border-top:3px solid var(--sim);font-size:1rem;font-weight:600}.two.fx>div:last-child h4{border-color:var(--real)}
 .cur{margin:0 0 44px}.cur>p{max-width:46em;margin:0 0 16px}
 .ph{border:1px solid var(--line);background:var(--surface);padding:16px 18px 14px;margin-top:10px;break-inside:avoid}
@@ -283,50 +284,13 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
   <div class="wrap">
     <div class="head">
       <div>
-        <p class="when">2026.11 · 개인 담당</p>
+        <p class="when">2026.11 ~ 2026.12 · 개인 담당</p>
         <h2>스테레오 카메라로 상자 자세 추정</h2>
       </div>
-      <p>정책의 입력이 되는 상자 위치와 기울기를 카메라 두 대로 구했습니다. 체커보드로 스테레오 보정을 하고, 상자의 3D 직육면체 모델을 좌우 영상의 윤곽선에 맞춰 자세를 계산합니다.</p>
+      <p>로봇이 상자를 밀어 세우려면 상자가 지금 어디에 있고 얼마나 기울었는지 계속 알아야 합니다. 상자에 마커를 붙이지 않고, 카메라 두 대로 알아냅니다.</p>
     </div>
 
-    <div class="two wide-right">
-      <div class="prose">
-        <h3>윤곽이 잘려 나가던 문제</h3>
-        <p>저장한 100프레임 중 59프레임만 기하 검증을 통과했습니다. 실패한 프레임을 보니 오른쪽 영상에서 실제 외곽선이 탐색 영역 밖(17~41픽셀)에 있어 버려지고 있었습니다. 상자 영역을 대략 잡는 마스크가 일부를 놓친 것이 원인이었고, 좌표 변환 오류는 아니었습니다.</p>
-        <p>마스크 복구만 고치고 통과 기준은 그대로 둔 채 같은 100프레임을 다시 평가했습니다.</p>
-        <ul>
-          <li>기하 검증 통과 59 → 90프레임</li>
-          <li>경계 오차 평균 3.78 → 2.47픽셀</li>
-          <li>바닥 접촉 오차 평균 2.49 → 2.06 mm</li>
-          <li>기존에 통과하던 프레임 중 탈락한 것은 없음</li>
-        </ul>
-        <p>통과율은 180° 대칭을 같은 자세로 본 값이고, 절대 정확도를 잰 것은 아닙니다.</p>
-      </div>
-      <div>
-        <figure>
-          <div class="pair">
-            <img src="../assets/canny-left.jpg" alt="왼쪽 카메라 영상에서 검출한 상자 윤곽선" loading="lazy" width="729" height="495">
-            <img src="../assets/canny-right.jpg" alt="오른쪽 카메라 영상에서 검출한 상자 윤곽선" loading="lazy" width="729" height="495">
-          </div>
-          <figcaption class="cap"><span class="tag real">실물</span>왼쪽·오른쪽 카메라에서 찾은 윤곽선(노랑, Canny).</figcaption>
-        </figure>
-        <figure style="margin-top:24px">
-          <img src="../assets/stereo-match.jpg" alt="좌우 카메라 영상에서 같은 상자의 특징점을 초록 선으로 이은 그림" loading="lazy" width="1106" height="370">
-          <figcaption class="cap"><span class="tag real">실물</span>두 영상에서 상자의 같은 점끼리 이은 결과(초록 선).</figcaption>
-        </figure>
-      </div>
-    </div>
-
-    <div class="two">
-      <figure>
-        <img src="../assets/stereo-pair.jpg" alt="스테레오 카메라 좌우 영상에 ArUco 마커와 상자가 보이는 화면" loading="lazy" width="1070" height="301">
-        <figcaption class="cap"><span class="tag real">실물</span>마커 삼각측량으로 좌표계를 맞추던 초기 화면.</figcaption>
-      </figure>
-      <div class="prose">
-        <h3>실물 실행에서의 쓰임</h3>
-        <p>이 방식이 이후 강화학습 실물 실행의 관측이 됐습니다. 마지막 반복 검증에서는 마커 없이 윤곽만으로 상자를 추적했습니다. 실행 전에 카메라가 1.5픽셀 이상 틀어졌는지 검사해, 넘으면 팔을 움직이지 않도록 했습니다.</p>
-      </div>
-    </div>
+    <h3>상자를 찾는 방법</h3><div class="vs v3"><figure><img src="../assets/canny-left.jpg" alt="상자 사진에 윤곽선을 노랗게 표시한 그림" loading="lazy" width="729" height="495"><figcaption class="cap"><strong>1. 윤곽선 찾기</strong><br>사진에서 윤곽선(노랑)을 뽑습니다.</figcaption></figure><figure><img src="../assets/box-fit-left.jpg" alt="왼쪽 카메라 사진에 상자 모양을 초록 선으로 맞춘 그림" loading="lazy" width="840" height="560"><figcaption class="cap"><strong>2. 상자 모양 맞추기</strong><br>크기를 아는 상자 모양(초록)을 왼쪽 사진의 윤곽선에 맞춥니다.</figcaption></figure><figure><img src="../assets/box-fit-right.jpg" alt="오른쪽 카메라 사진에 같은 상자 모양을 초록 선으로 맞춘 그림" loading="lazy" width="840" height="560"><figcaption class="cap"><strong>3. 위치와 기울기 계산</strong><br>오른쪽 사진에도 동시에 맞으면 상자의 위치와 기울기가 정해집니다.</figcaption></figure></div><h3>로봇팔이 가려도 찾게 하기</h3><div class="vw"><div class="vs v2"><figure><img src="../assets/vision-before.jpg" alt="로봇팔 윤곽만 잡히고 상자는 찾지 못한 그림" loading="lazy" width="840" height="560"><figcaption class="cap"><strong>고치기 전</strong><br>팔 윤곽(노랑)만 잡고 상자를 놓칩니다.</figcaption></figure><figure><img src="../assets/vision-after.jpg" alt="로봇팔 영역을 빼고 상자를 초록 선으로 찾은 그림" loading="lazy" width="840" height="560"><figcaption class="cap"><strong>고친 뒤</strong><br>팔이 보일 자리(보라)를 빼고 상자(초록)를 찾습니다. 회색 팔은 시험용으로 합성한 것입니다.</figcaption></figure></div><dl class="key vk"><div><dt>문제</dt><dd>로봇이 상자를 미는 동안 <strong>그리퍼가 상자를 가려 인식이 끊겼고</strong>, 실행이 멈췄습니다.</dd></div><div><dt>해결</dt><dd>관절 각도로 <strong>팔이 사진 어디에 보일지 계산해</strong> 그 부분을 빼고, 남은 윤곽선으로 상자를 찾았습니다.</dd></div><div><dt>결과</dt><dd>합성 시험에서 상자를 찾은 사진이 <strong>80장 중 0장 → 80장</strong>. 실물 실행에서도 245장 중 243장에서 찾았습니다.</dd></div></dl></div>
   </div>
 </section>
 
@@ -450,7 +414,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
         <dt>위촉연구원 · 7개월</dt>
         <dd>ETRI 재정경제정책센터<small>비상장기업 소득금액 예측을 위한 데이터 분석과 변수 선택</small></dd>
         <dt>대회</dt>
-        <dd>XForecast Challenge @ KDD 2026 최종 10위<small>WorldQuant IQC 2026 Global Rank 411</small></dd>
+        <dd>WorldQuant IQC 2026 한국 16위 · 세계 411위<small>전 세계 약 15만 6천 명이 등록한 퀀트 대회</small></dd><dd>XForecast Challenge @ KDD 2026 최종 10위</dd>
       </dl>
     </div>
   </div>
