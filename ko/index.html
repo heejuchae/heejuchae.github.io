@@ -158,7 +158,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
 .st li strong{display:block;color:var(--ink);font-size:.88rem;font-weight:600}.st svg{display:block;width:100%;height:auto;margin:3px 0 5px}.st .v{display:block;font-size:.7rem;line-height:1.2;margin-top:4px}.st .r{color:var(--ink);font-family:var(--mono);font-size:.76rem}
 @media print{.cur{break-before:page;margin-bottom:26px}.st9 svg{width:74%}.st5 svg{width:84%}.st .ic{width:72%;margin:3px 0 5px}.ph{padding:11px 18px 10px;margin-top:8px}.ph .d{margin-bottom:8px}.cur>p{max-width:none;margin-bottom:8px}}
 @media screen and (max-width:860px){.st9,.st5{grid-template-columns:repeat(3,minmax(0,1fr))}.st4{grid-template-columns:1fr 1fr}}
-.lang{display:inline-flex;border:1px solid var(--line);border-radius:4px;overflow:hidden;font-size:.84rem}
+.am img,.am video{aspect-ratio:16/9;width:100%;display:block;background:#fff}.am img{object-fit:contain!important;border:1px solid var(--line)}.am .vid img{object-fit:cover!important;border:0}.vs video{width:100%;aspect-ratio:3/2;object-fit:cover;display:block;background:#fff}.vs.am video{aspect-ratio:16/9}.am2{margin-top:34px}.am3{margin-top:22px}@media print{.am2{margin-top:14px}.am3{margin-top:10px;padding:14px 22px}.vs.am img{aspect-ratio:2.25}.am .vid{display:block}#vision,#amr{padding-block:26px!important}#vision .v3 img{aspect-ratio:1.92}#vision .vt img{object-position:50% 20%}#vision .head,#amr .head{margin-bottom:14px}.am+.key,.am+.key div{break-inside:avoid}}.lang{display:inline-flex;border:1px solid var(--line);border-radius:4px;overflow:hidden;font-size:.84rem}
 .top nav .lang a,.top nav .lang span{padding:2px 10px}
 .lang span{background:var(--ink);color:var(--bg)}
 </style>
@@ -302,67 +302,10 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
         <p class="when">2026.10 ~ 2026.11 · 개인 실험</p>
         <h2>여러 이동 로봇의 충돌 회피 주행</h2>
       </div>
-      <p>공개된 두 방법을 ROS 2에 연결해 시뮬레이션과 실물 이동 로봇에 적용했습니다. 하나는 강화학습 충돌 회피 정책(RL-RVO), 다른 하나는 확산 모델로 여러 로봇의 경로를 함께 계획하는 MMD입니다. 모델은 공개본을 썼고, 제가 한 일은 연결과 적용, 원인 분석입니다.</p>
+      <p>여러 로봇이 서로 부딪히지 않고 목적지까지 가게 하는 실험입니다. 공개된 모델 두 개(경로를 함께 계산하는 MMD, 강화학습 정책 RL-RVO)를 ROS 2에 연결했습니다. 제가 한 일은 연결, 실물 적용, 원인 분석입니다.</p>
     </div>
 
-    <div class="two wide-right">
-      <div class="prose">
-        <h3>정책이 아니라 입력이 문제였습니다</h3>
-        <p>RL-RVO 정책을 Gazebo의 TurtleBot3 8대에 붙였습니다. 바퀴 주행거리로 위치를 주면 9회 중 8대가 모두 도착한 판이 없었고, 로봇별로는 72대 중 36대만 도착했습니다.</p>
-        <p>같은 정책과 같은 속도 제한에서 실제 위치를 입력으로 주자 4회 모두 8대가 도착했습니다. 정책을 다시 학습하기 전에 위치 추정부터 고쳐야 한다는 결론이었습니다. 실제로 시도한 파인튜닝 후보는 3회 중 2회 성공으로 원본(3회 중 3회)보다 나빠 배포하지 않았습니다.</p>
-      </div>
-      <figure>
-        <img src="../assets/odom-vs-world.jpg" alt="로봇 여덟 대의 최종 목표 거리. 바퀴 주행거리 입력은 흩어져 있고 실제 위치 입력은 모두 성공 반경 안" loading="lazy" width="1600" height="727">
-        <figcaption class="cap"><span class="tag sim">시뮬</span>로봇별 최종 목표 거리. 주황 점은 바퀴 주행거리 입력, 초록 표시는 실제 위치 입력. 점선이 성공 반경 0.2 m.</figcaption>
-      </figure>
-    </div>
-
-    <div class="two wide-right">
-      <div class="prose">
-        <h3>확산 모델 경로 계획을 실물에</h3>
-        <p>MMD로 8대의 경로를 계획해 충돌 0건을 확인하고(계획 시간 20초), 이 경로를 Nav2에 넘겨 실물 이동 로봇 Pinky를 주행시켰습니다. 기록한 73회 중 30회가 목표에 도착했고 43회는 중단됐습니다.</p>
-        <p>중단 원인은 경로 계획이 아니었습니다. 경로 추종 제어기가 요청한 좌표 변환 시각이 최신 위치 추정보다 28~37 ms 앞서 있었고, 가까운 목표는 도착하지만 긴 목표에서 중단됐습니다. 허용 시간을 늘려 한 번 성공한 것은 해결의 증거로 보지 않았습니다.</p>
-        <p>두 번째 Pinky가 네트워크에서 보이지 않던 문제는 패킷을 떠서 탐색 멀티캐스트가 전달되지 않는 것을 확인하고, 상대 주소를 직접 지정해 해결했습니다.</p>
-      </div>
-      <figure>
-        <img src="../assets/rl-vs-mmd.jpg" alt="로봇 여덟 대가 원형으로 자리를 바꾸는 궤적. 왼쪽 MMD, 오른쪽 RL-RVO" loading="lazy" width="1800" height="840">
-        <figcaption class="cap"><span class="tag sim">시뮬</span>TurtleBot3 8대가 맞은편으로 자리를 바꾸는 궤적. 왼쪽이 MMD 경로 추종, 오른쪽이 RL-RVO. 둘 다 8대 도착.</figcaption>
-      </figure>
-    </div>
-
-    <div class="two">
-      <figure>
-        <img src="../assets/pinky-dual-plan.jpg" alt="실제 지도 위에 그린 로봇 두 대의 계획 경로" loading="lazy" width="1400" height="840">
-        <figcaption class="cap"><span class="tag real">실물 지도</span>실제로 만든 지도와 측정한 시작 위치에서 MMD가 계획한 Pinky 2대의 경로. 점선이 원본, 실선이 다듬은 경로.</figcaption>
-      </figure>
-      <div class="prose">
-        <h3>두 대 동시 주행: 실물에서 8번 중 4번 완주</h3>
-        <p>두 로봇의 경로를 한 번에 계획하고, 한 대가 늦으면 둘 다 기준 시각을 멈추는 동기 추종 제어를 만들었습니다. 실물 두 대로는 11월 5일에 처음 성공했고, 11월 6일에는 서로 자리를 바꾸는 주행을 8번 해서 4번 완주했습니다. 실패한 4번 중 2번은 위치 정보가 끊겨 멈췄습니다.</p>
-        <figure>
-          <video controls muted loop playsinline preload="metadata" aria-label="창고 통로에서 이동 로봇 두 대가 마주쳐 양보하고 지나가는 시뮬레이션 영상">
-            <source src="../assets/two-amr-isaac.mp4" type="video/mp4">
-          </video>
-          <figcaption class="cap"><span class="tag sim">시뮬</span>그 전에 Isaac Lab에서 만든 창고 주행 환경. 좁은 통로에서 두 대가 양보하고 지나갑니다.</figcaption>
-        </figure>
-      </div>
-    </div>
-
-    <div class="two">
-      <figure>
-        <video controls muted loop playsinline preload="metadata" poster="../assets/poster-amr.jpg" aria-label="창고 통로에서 이동 로봇 한 대가 목표 지점까지 주행하는 시뮬레이션 영상">
-          <source src="../assets/amr-layout-99.mp4" type="video/mp4">
-        </video>
-        <figcaption class="cap"><span class="tag sim">시뮬</span>굴곡진 창고 통로를 Nova Carter 한 대가 모방학습(BC) 정책으로 주행합니다.</figcaption>
-      </figure>
-      <div class="prose">
-        <h3>창고 로봇 한 대의 주행과 지도 작성</h3>
-        <p>같은 시기에 Isaac Sim 창고에서 이동 로봇 한 대의 주행과 지도 작성도 만들었습니다. 지도는 로봇의 2D LiDAR 스캔과 주행거리를 ROS 2의 slam_toolbox에 넣어 만들었습니다.</p>
-        <figure>
-          <img src="../assets/amr1-slam-map-crop.png" alt="LiDAR로 만든 2D 점유 격자 지도. 검은색은 벽과 장애물, 흰색은 빈 공간, 회색은 관측하지 않은 영역" loading="lazy" width="440" height="295">
-          <figcaption class="cap"><span class="tag sim">시뮬</span>저장한 점유 격자 지도(한 칸 5 cm), 2026-10-24. 검은색이 벽과 장애물, 회색은 관측하지 않은 영역.</figcaption>
-        </figure>
-      </div>
-    </div>
+    <h3>실물 로봇 두 대가 서로 자리 바꾸기</h3><div class="vs v2 vt am"><figure><img src="../assets/pinky-plan-1105.png" alt="방 지도 위에 그린 로봇 두 대의 계획 경로" loading="lazy"><figcaption class="cap"><span class="tag real">실물</span><strong>1. 두 대의 경로를 함께 계산</strong><br>MMD가 서로 피해 가도록 계산한 경로입니다. 번호는 출발 위치, 검은색은 벽과 선반입니다.</figcaption></figure><figure><video controls muted loop playsinline preload="metadata" poster="../assets/poster-pinky.jpg" aria-label="실물 이동 로봇 두 대가 엇갈려 지나가며 자리를 바꾸는 영상"><source src="../assets/two-pinky-real.mp4" type="video/mp4"></video><figcaption class="cap"><span class="tag real">실물</span><strong>2. 그 경로로 실제 주행</strong><br>이 경로를 따라 두 대가 엇갈려 지나가 자리를 바꿉니다. 2026-11-05, 3배속.</figcaption></figure></div><dl class="key vk"><div><dt>문제</dt><dd>두 대가 각자 자기 경로만 따라가면, <strong>한 대가 늦을 때 계획이 어긋나</strong> 부딪힐 수 있습니다.</dd></div><div><dt>해결</dt><dd>한 대가 늦으면 <strong>다른 대도 기다리게</strong> 만들었습니다.</dd></div><div><dt>결과</dt><dd>영상의 첫 성공 다음 날, 기다리는 방식으로 <strong>8번 중 4번 완주</strong>했습니다. 실패 4번 중 2번은 위치 정보가 끊겨 멈췄습니다.</dd></div></dl><h3 class="am2">시뮬에서 로봇 여덟 대가 자리 바꾸기</h3><div class="vs v2 vt am"><figure><img src="../assets/rl-vs-mmd.jpg" alt="로봇 여덟 대가 맞은편으로 자리를 바꾼 궤적. 왼쪽 MMD, 오른쪽 RL-RVO" loading="lazy"><figcaption class="cap"><span class="tag sim">시뮬</span><strong>여덟 대가 지나간 길</strong><br>왼쪽은 MMD, 오른쪽은 RL-RVO입니다. 둘 다 여덟 대 모두 도착했습니다.</figcaption></figure><figure><img src="../assets/odom-vs-world.jpg" alt="로봇별 도착 오차. 바퀴로 잰 위치를 쓰면 흩어지고 정확한 위치를 쓰면 모두 성공 범위 안" loading="lazy"><figcaption class="cap"><span class="tag sim">시뮬</span><strong>목표에서 얼마나 떨어져 멈췄나 (RL-RVO)</strong><br>주황은 바퀴로 잰 위치, 초록은 정확한 위치를 썼을 때입니다. 빨간 점선(0.2 m) 아래가 성공입니다.</figcaption></figure></div><dl class="key vk"><div><dt>문제</dt><dd>RL-RVO로 9번 달렸지만 <strong>여덟 대가 모두 도착한 적이 없었습니다</strong>.</dd></div><div><dt>원인</dt><dd>같은 정책에 시뮬의 정확한 위치를 주자 모두 도착했습니다. <strong>정책이 아니라 바퀴로 잰 위치가 틀린 것</strong>이었습니다.</dd></div><div><dt>결과</dt><dd>정확한 위치를 주면 <strong>4번 모두 여덟 대가 도착</strong>했습니다. 정책을 다시 학습하기보다 위치 추정을 먼저 고쳐야 합니다.</dd></div></dl><div class="limits am3"><h3>아직 안 되는 것</h3><ul><li><span class="tag real">실물</span>한 대만 달린 시험에서는 73번 중 30번만 목표에 도착했습니다. 먼 목표로 갈 때 위치 정보가 약 0.03초 늦게 들어와 주행이 중단됐습니다.</li></ul></div><!--webonly--><h3 class="am2">창고 시뮬레이션에서 만든 것</h3><div class="vs v3 vt"><figure><video controls muted loop playsinline preload="metadata" poster="../assets/poster-two.jpg" aria-label="시뮬 창고의 좁은 통로에서 이동 로봇 두 대가 양보하고 지나가는 영상"><source src="../assets/two-amr-isaac.mp4" type="video/mp4"></video><figcaption class="cap"><span class="tag sim">시뮬</span><strong>두 대가 양보하기</strong><br>좁은 통로에서 마주치면 한 대가 비켜 줍니다.</figcaption></figure><figure><video controls muted loop playsinline preload="metadata" poster="../assets/poster-amr.jpg" aria-label="시뮬 창고 통로를 이동 로봇 한 대가 주행하는 영상"><source src="../assets/amr-layout-99.mp4" type="video/mp4"></video><figcaption class="cap"><span class="tag sim">시뮬</span><strong>굽은 통로 주행</strong><br>주행 예시를 따라 배운 정책(모방학습)입니다.</figcaption></figure><figure><img src="../assets/amr1-slam-map-crop.png" alt="LiDAR로 만든 창고 지도" loading="lazy"><figcaption class="cap"><span class="tag sim">시뮬</span><strong>지도 만들기</strong><br>LiDAR로 만든 지도입니다. 검은색이 벽과 장애물입니다.</figcaption></figure></div><!--/webonly-->
   </div>
 </section>
 
